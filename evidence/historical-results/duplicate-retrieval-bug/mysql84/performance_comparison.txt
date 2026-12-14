@@ -1,0 +1,82 @@
+=== VERIFY SOURCE INTEGRITY ===
+/workspaces/eprints-benchmark-results/duplicate-retrieval-bug/Database.pm.original: OK
+
+=== PREPARE MYSQL BENCHMARK SCRIPTS ===
+/workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/benchmark_retrieval.pl syntax OK
+/workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_query_count.pl syntax OK
+
+=== VERIFY TARGET DATABASE ===
+Version: 8.4.13
+Database: epbench84
+Publications: 10
+TLS cipher: TLS_AES_256_GCM_SHA384
+
+=== EXECUTE RETRIEVAL BENCHMARKS ===
+Run 1/4: original
+PASS: Run 1 completed (181 lines)
+Run 2/4: fixed
+PASS: Run 2 completed (181 lines)
+Run 3/4: fixed
+PASS: Run 3 completed (181 lines)
+Run 4/4: original
+PASS: Run 4 completed (181 lines)
+
+=== EXECUTE SQL QUERY COUNT TESTS ===
+Testing original
+PASS: original query measurements completed
+Testing fixed
+PASS: fixed query measurements completed
+
+=== RESTORE ORIGINAL SOURCE ===
+PASS: Original instrumentation restored
+
+=== ANALYZE MYSQL RESULTS ===
+
+=== MEDIAN LATENCY ===
+
+Workload               Original ms      Fixed ms    Change %
+single                      9.7604        9.9787       +2.24
+unique_5                   10.9810       11.2214       +2.19
+unique_10                  12.3310       12.3174       -0.11
+duplicates_10              11.6380       12.0546       +3.58
+duplicates_100             15.8571       21.8650      +37.89
+duplicates_500             31.7605       66.6500     +109.85
+
+=== 95TH PERCENTILE LATENCY ===
+
+single              original=11.5474 ms fixed=10.6979 ms
+unique_5            original=16.3403 ms fixed=15.3250 ms
+unique_10           original=15.7202 ms fixed=19.3118 ms
+duplicates_10       original=14.4282 ms fixed=13.0812 ms
+duplicates_100      original=32.9883 ms fixed=27.0026 ms
+duplicates_500      original=48.7982 ms fixed=89.6463 ms
+
+=== PER-ROUND MEDIANS (ms) ===
+
+Workload              Original 1     Fixed 2     Fixed 3  Original 4
+single                    9.4581      9.7802     10.0510      9.7895
+unique_5                 10.9514     11.0055     11.2280     10.9810
+unique_10                12.3889     12.3934     12.2310     12.1346
+duplicates_10            11.7040     12.0801     12.0184     11.3369
+duplicates_100           18.2625     21.9165     21.6755     15.3724
+duplicates_500           32.0201     67.4186     65.5040     31.0584
+
+TOTAL: 720/720 verified latency samples
+
+=== SQL QUERY COUNT COMPARISON ===
+
+single              original=[(34, 34)] fixed=[(34, 34)] PASS
+unique_5            original=[(34, 34)] fixed=[(34, 34)] PASS
+unique_10           original=[(34, 34)] fixed=[(34, 34)] PASS
+duplicates_10       original=[(34, 34)] fixed=[(34, 34)] PASS
+duplicates_100      original=[(34, 34)] fixed=[(34, 34)] PASS
+duplicates_500      original=[(34, 34)] fixed=[(34, 34)] PASS
+
+Total query measurements: 60
+Unchanged query counts: True
+
+=== FINAL SOURCE INTEGRITY ===
+perl_lib/EPrints/List.pm: OK
+PASS: Source integrity verified
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

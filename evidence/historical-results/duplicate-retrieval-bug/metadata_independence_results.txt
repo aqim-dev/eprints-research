@@ -1,0 +1,64 @@
+=== VERIFY CURRENT SOURCE ===
+
+=== ACTIVATE DUPLICATE FIX ===
+
+=== METADATA INDEPENDENCE TEST ===
+ok 1 - three objects returned
+ok 2 - object 0: correct ID
+ok 3 - object 0: complete metadata
+ok 4 - object 1: correct ID
+ok 5 - object 1: complete metadata
+ok 6 - object 2: correct ID
+ok 7 - object 2: complete metadata
+ok 8 - independent object references 0
+ok 9 - independent metadata references 0
+ok 10 - independent object references 1
+ok 11 - independent metadata references 1
+ok 12 - second object's title unaffected
+ok 13 - third object's title unaffected
+ok 14 - contributions_contributor: independent metadata container
+ok 15 - contributions_contributor/0: independent nested reference
+ok 16 - contributions_type: independent metadata container
+ok 17 - contributors_id: independent metadata container
+ok 18 - contributors_name: independent metadata container
+ok 19 - contributors_type: independent metadata container
+ok 20 - copyright_holders: independent metadata container
+ok 21 - corp_creators: independent metadata container
+ok 22 - creators_id: independent metadata container
+ok 23 - creators_name: independent metadata container
+ok 24 - creators_name/0: independent nested reference
+ok 25 - dates_date: independent metadata container
+ok 26 - dates_date_type: independent metadata container
+ok 27 - divisions: independent metadata container
+ok 28 - editors_id: independent metadata container
+ok 29 - editors_name: independent metadata container
+ok 30 - funders: independent metadata container
+ok 31 - ids_id: independent metadata container
+ok 32 - ids_id_note: independent metadata container
+ok 33 - ids_id_type: independent metadata container
+ok 34 - item_issues_comment: independent metadata container
+ok 35 - item_issues_description: independent metadata container
+ok 36 - item_issues_id: independent metadata container
+ok 37 - item_issues_reported_by: independent metadata container
+ok 38 - item_issues_resolved_by: independent metadata container
+ok 39 - item_issues_status: independent metadata container
+ok 40 - item_issues_timestamp: independent metadata container
+ok 41 - item_issues_type: independent metadata container
+ok 42 - projects: independent metadata container
+ok 43 - related_url_type: independent metadata container
+ok 44 - related_url_url: independent metadata container
+ok 45 - relation_type: independent metadata container
+ok 46 - relation_uri: independent metadata container
+ok 47 - skill_areas: independent metadata container
+ok 48 - subjects: independent metadata container
+ok 49 - nested metadata fields tested
+# Nested metadata fields: 33
+ok 50 - persistent database metadata unchanged
+1..50
+
+=== RESTORE SOURCE ===
+PASS: Original source restored
+
+=== GIT STATUS ===
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

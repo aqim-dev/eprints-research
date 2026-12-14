@@ -1,0 +1,48 @@
+=== VERIFY DIRECTORY OWNERSHIP ===
+total 20
+drwxr-x---+ 5 www-data www-data 4096 Dec 14 22:13 .
+drwxr-xrwt+ 8 root     root     4096 Dec 14 22:13 ..
+drwxr-x---+ 2 www-data www-data 4096 Dec 14 22:13 lock
+drwxr-x---+ 2 www-data www-data 4096 Dec 14 22:13 log
+drwxr-x---+ 2 www-data www-data 4096 Dec 14 22:13 run
+
+=== APACHE CONFIGURATION REFERENCES ===
+63:# mounted filesystem then please read the Mutex documentation (available
+74:#Mutex file:${APACHE_LOCK_DIR} default
+80:DefaultRuntimeDir ${APACHE_RUN_DIR}
+83:# PidFile: The file in which the server should record its process
+87:PidFile ${APACHE_PID_FILE}
+115:User ${APACHE_RUN_USER}
+116:Group ${APACHE_RUN_GROUP}
+128:# ErrorLog: The location of the error log file.
+129:# If you do not specify an ErrorLog directive within a <VirtualHost>
+134:ErrorLog ${APACHE_LOG_DIR}/error.log
+145:# Include module configuration:
+146:IncludeOptional mods-enabled/*.load
+147:IncludeOptional mods-enabled/*.conf
+149:# Include list of ports to listen on
+150:Include ports.conf
+212:LogFormat "%v:%p %h %l %u %t \"%r\" %>s %O \"%{Referer}i\" \"%{User-Agent}i\"" vhost_combined
+213:LogFormat "%h %l %u %t \"%r\" %>s %O \"%{Referer}i\" \"%{User-Agent}i\"" combined
+216:LogFormat "%{User-agent}i" agent
+218:# Include of directories ignores editors' and dpkg's backup files,
+221:# Include generic snippets of statements
+222:IncludeOptional conf-enabled/*.conf
+224:# Include the virtual host configurations:
+225:IncludeOptional sites-enabled/*.conf
+
+=== REPOSITORY PORT SETTINGS ===
+3:$c->{host} = 'epbench.localhost';
+4:$c->{port} = 80;
+6:$c->{securehost} = undef;
+7:$c->{secureport} = 443;
+
+=== VERIFY RUNTIME DIRECTORY ACCESS ===
+PASS: /tmp/eprints-apache-benchmark/run
+PASS: /tmp/eprints-apache-benchmark/lock
+PASS: /tmp/eprints-apache-benchmark/log
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK
+
+=== GIT STATUS ===

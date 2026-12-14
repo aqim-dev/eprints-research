@@ -1,0 +1,47 @@
+=== PER-ROUND LATENCY ANALYSIS ===
+
+Workload: single
+Run 1 original median=5.3620 ms mean=5.1654 ms SD=0.3548 ms CV=6.87% min=4.6542 max=5.7812
+Run 2 fixed    median=5.0144 ms mean=5.2687 ms SD=0.6739 ms CV=12.79% min=4.7128 max=7.9961
+Run 3 fixed    median=5.2465 ms mean=5.3471 ms SD=0.3718 ms CV=6.95% min=4.9741 max=6.5930
+Run 4 original median=5.1515 ms mean=5.1509 ms SD=0.3123 ms CV=6.06% min=4.7061 max=5.9721
+Original round drift: -3.93%
+Fixed round drift:    +4.63%
+Pair 1 overhead:      -6.48%
+Pair 2 overhead:      +1.84%
+
+Workload: unique_5
+Run 1 original median=5.6281 ms mean=5.6474 ms SD=0.0847 ms CV=1.50% min=5.5630 max=6.0010
+Run 2 fixed    median=5.8265 ms mean=5.8478 ms SD=0.1356 ms CV=2.32% min=5.6851 max=6.1982
+Run 3 fixed    median=6.2770 ms mean=6.5583 ms SD=0.9120 ms CV=13.91% min=6.0260 max=10.6640
+Run 4 original median=5.7255 ms mean=5.7473 ms SD=0.1177 ms CV=2.05% min=5.5940 max=6.2490
+Original round drift: +1.73%
+Fixed round drift:    +7.73%
+Pair 1 overhead:      +3.52%
+Pair 2 overhead:      +9.63%
+
+Workload: unique_10
+Run 1 original median=6.9084 ms mean=7.9191 ms SD=1.8866 ms CV=23.82% min=6.5949 max=14.8311
+Run 2 fixed    median=6.9549 ms mean=7.6977 ms SD=1.6854 ms CV=21.89% min=6.7151 max=13.4609
+Run 3 fixed    median=7.2219 ms mean=8.0522 ms SD=1.7179 ms CV=21.33% min=6.9380 max=12.5170
+Run 4 original median=6.7971 ms mean=7.2000 ms SD=1.1379 ms CV=15.80% min=6.6841 max=11.7390
+Original round drift: -1.61%
+Fixed round drift:    +3.84%
+Pair 1 overhead:      +0.67%
+Pair 2 overhead:      +6.25%
+
+=== RETURNED OBJECT COUNTS ===
+('fixed', 'duplicates_10') [(10, 10)]
+('fixed', 'duplicates_100') [(100, 100)]
+('fixed', 'duplicates_500') [(500, 500)]
+('fixed', 'single') [(1, 1)]
+('fixed', 'unique_10') [(10, 10)]
+('fixed', 'unique_5') [(5, 5)]
+('original', 'duplicates_10') [(10, 6)]
+('original', 'duplicates_100') [(100, 10)]
+('original', 'duplicates_500') [(500, 10)]
+('original', 'single') [(1, 1)]
+('original', 'unique_10') [(10, 10)]
+('original', 'unique_5') [(5, 5)]
+
+PASS: Analysis completed

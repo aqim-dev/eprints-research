@@ -1,0 +1,61 @@
+# Case: empty
+# Input:    []
+# Expected: []
+# Actual:   []
+ok 1 - empty: object sequence
+ok 2 - empty: object count
+# Case: single
+# Input:    [5]
+# Expected: [5]
+# Actual:   [5]
+ok 3 - single: object sequence
+ok 4 - single: object count
+# Case: unique ascending
+# Input:    [1,2,5]
+# Expected: [1,2,5]
+# Actual:   [1,2,5]
+ok 5 - unique ascending: object sequence
+ok 6 - unique ascending: object count
+# Case: unique shuffled
+# Input:    [5,2,1]
+# Expected: [5,2,1]
+# Actual:   [5,2,1]
+ok 7 - unique shuffled: object sequence
+ok 8 - unique shuffled: object count
+# Case: adjacent duplicates
+# Input:    [5,5]
+# Expected: [5,5]
+# Actual:   [5,5]
+ok 9 - adjacent duplicates: object sequence
+ok 10 - adjacent duplicates: object count
+# Case: separated duplicates
+# Input:    [5,2,5,1]
+# Expected: [5,2,5,1]
+# Actual:   [5,2,5,1]
+ok 11 - separated duplicates: object sequence
+ok 12 - separated duplicates: object count
+# Case: multiple duplicates
+# Input:    [5,2,5,2,5]
+# Expected: [5,2,5,2,5]
+# Actual:   [5,2,5,2,5]
+ok 13 - multiple duplicates: object sequence
+ok 14 - multiple duplicates: object count
+# Case: all identical
+# Input:    [5,5,5,5]
+# Expected: [5,5,5,5]
+# Actual:   [5,5,5,5]
+ok 15 - all identical: object sequence
+ok 16 - all identical: object count
+# Case: missing record
+# Input:    [5,999999,2]
+# Expected: [5,2]
+# Actual:   [5,2]
+ok 17 - missing record: object sequence
+ok 18 - missing record: object count
+# Case: duplicates and missing
+# Input:    [5,999999,5,2]
+# Expected: [5,5,2]
+# Actual:   [5,5,2]
+ok 19 - duplicates and missing: object sequence
+ok 20 - duplicates and missing: object count
+1..20

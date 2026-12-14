@@ -1,0 +1,314 @@
+=== EXISTING LIST TESTS ===
+
+=== LIST API TEST EXAMPLES ===
+
+=== CACHE REGRESSION TESTS ===
+use strict;
+use Test::More tests => 21;
+
+BEGIN { use_ok( "EPrints" ); }
+BEGIN { use_ok( "EPrints::Test" ); }
+
+my $session = EPrints::Test::get_test_session( 0 );
+ok(defined $session, 'opened an EPrints::Session object');
+
+my $database = $session->get_database();
+ok( defined $database, "database defined" );
+
+my $dataset = $session->dataset( "cachemap" );
+
+my $cachemap;
+
+$cachemap = $dataset->create_dataobj( {
+	oneshot => 'TRUE',
+} );
+$cachemap->create_sql_table( $dataset );
+ok( $database->has_table( $cachemap->get_sql_table_name ), "create_sql_table" );
+
+&cleanup();
+
+my $fake_time = time() - 2 * 3600;
+
+for(1..10)
+{
+	$cachemap = $dataset->create_dataobj( {
+		oneshot => 'TRUE',
+		created => $fake_time,
+	} );
+	$cachemap->create_sql_table( $dataset );
+}
+
+$cachemap = $dataset->create_dataobj( {
+	oneshot => 'TRUE',
+} );
+$cachemap->create_sql_table( $dataset );
+
+do {
+	local $session->{config}->{cache_maxlife} = 1;
+	BAIL_OUT "Expected to set config but didn't" if $session->config( "cache_maxlife" ) != 1;
+
+	my $dropped = EPrints::DataObj::Cachemap->cleanup( $session );
+
+	is( $dropped, 10, "expired all old cachemaps" );
+	is( $session->get_database->count_table( $dataset->get_sql_table_name ), 1, "didn't expire current cachemap" );
+};
+
+&cleanup();
+
+do {
+	local $session->{config}->{cache_max} = 5;
+	for(1..10)
+	{
+		my $cachemap = $dataset->create_dataobj( {
+			oneshot => 'TRUE',
+			created => $fake_time,
+		} );
+		$cachemap->create_sql_table( $dataset );
+	}
+	is( $session->get_database->count_table( $dataset->get_sql_table_name ), 5, "cache_max limits tables created" );
+};
+
+&cleanup();
+
+# LIST cache regression tests.
+foreach my $dataset_name ( "eprint", "subject" )
+{
+	my $src_dataset = $session->dataset( $dataset_name );
+
+	foreach my $size ( 0, 1, 499, 500, 501, 2834 )
+	{
+		my @ids;
+
+		if( $dataset_name eq "eprint" )
+		{
+			@ids = map { $_ % 97 + 1 } (1..$size);
+		}
+		else
+		{
+			my @examples = (
+				"ROOT",
+				"Physics",
+				"A-123",
+				"O'Reilly",
+				'double"quote',
+				'back\slash',
+				"with space",
+			);
+
+			@ids = map {
+				$examples[($_ - 1) % scalar(@examples)]
+			} (1..$size);
+		}
+
+		my $cachemap = $dataset->create_dataobj( {
+			oneshot => 'TRUE',
+		} );
+
+		$cachemap->create_sql_table( $src_dataset );
+
+		$database->_cache_from_LIST(
+			$cachemap,
+			$src_dataset,
+			"LIST",
+			undef,
+			\@ids
+		);
+
+		my $table = $database->quote_identifier(
+			$cachemap->get_sql_table_name
+		);
+
+		my $sth = $database->prepare(
+			"SELECT * FROM ".$table." ORDER BY pos"
+		);
+
+		$sth->execute;
+
+		my $rows = $sth->fetchall_arrayref;
+
+		my @expected = map {
+			[$_ + 1, $ids[$_]]
+		} (0..$#ids);
+
+		is_deeply(
+			$rows,
+			\@expected,
+			"LIST cache: $dataset_name, $size records"
+		);
+
+		$sth->finish;
+		$cachemap->remove;
+	}
+}
+
+$session->terminate;
+
+ok(1);
+
+sub cleanup
+{
+# clear all current cachemaps
+	$dataset->search->map(sub {
+		my( undef, undef, $cachemap ) = @_;
+
+		$cachemap->remove;
+	} );
+}
+
+=head1 COPYRIGHT AND LICENSE
+
+=begin COPYRIGHT_AND_LICENSE
+
+Copyright University of Southampton under the GNU Lesser General Public License. See README at https://github.com/eprints/eprints3.5 for further information.
+
+EPrints 3.5 is supplied by EPrints Services.
+
+=end COPYRIGHT_AND_LICENSE
+
+=== LIST COUNT IMPLEMENTATION ===
+453:sub count
+454-{
+455-	my( $self ) = @_;
+456-
+457-	if( defined $self->{ids} )
+458-	{
+459-		if( $self->_matches_all )
+460-		{
+461-			return $self->{dataset}->count( $self->{session} );
+462-		}
+463-		return( scalar @{$self->{ids}} );
+464-	}
+465-
+466-	if( defined $self->{cache_id} )
+467-	{
+468-		my $cachemap = $self->{session}->get_database->get_cachemap( $self->{cache_id} );
+469-		return $self->{session}->get_database->count_table( $cachemap->get_sql_table_name );
+470-	}
+471-
+472-	EPrints::abort( "Called \$list->count() where there was no cache or ids." );
+473-}
+474-
+475-
+476-######################################################################
+477-=pod
+478-
+479-=item $dataobj = $list->item( $offset )
+480-
+481-Returns the L<EPrints::DataObj> at C<$offset> position in this list.
+482-
+483-Returns C<undef> if C<$offset> is out of range for this list.
+484-
+485-=cut
+486-######################################################################
+487-
+488-sub item
+489-{
+490-	my( $self, $offset ) = @_;
+491-
+492-	return ($self->slice( $offset, 1 ))[0];
+493-}
+494-
+495-######################################################################
+496-=pod
+497-
+498-=item @dataobjs = $list->slice( [$offset], [$count] )
+
+=== LIST DISPOSAL IMPLEMENTATION ===
+422:sub dispose
+423-{
+424-	my( $self ) = @_;
+425-
+426-	if( defined $self->{cache_id} && !$self->{keep_cache} )
+427-	{
+428-		if( !defined $self->{session}->get_database )
+429-		{
+430-			print STDERR "Wanted to drop cache ".$self->{cache_id}." but we've already entered clean up and closed the database connection.\n";
+431-		}
+432-		else
+433-		{
+434-			$self->{session}->get_database->drop_cache( $self->{cache_id} );
+435-			delete $self->{cache_id};
+436-		}
+437-	}
+438-
+439-	%$self = ();
+440-}
+441-
+442-
+443-######################################################################
+444-=pod
+445-
+446-=item $n = $list->count
+447-
+448-Returns the number of items (i.e L<EPrints::DataObj>) in this list.
+449-
+450-=cut
+451-######################################################################
+452-
+453-sub count
+454-{
+455-	my( $self ) = @_;
+456-
+457-	if( defined $self->{ids} )
+458-	{
+459-		if( $self->_matches_all )
+460-		{
+461-			return $self->{dataset}->count( $self->{session} );
+462-		}
+463-		return( scalar @{$self->{ids}} );
+464-	}
+465-
+466-	if( defined $self->{cache_id} )
+467-	{
+468-		my $cachemap = $self->{session}->get_database->get_cachemap( $self->{cache_id} );
+469-		return $self->{session}->get_database->count_table( $cachemap->get_sql_table_name );
+470-	}
+471-
+472-	EPrints::abort( "Called \$list->count() where there was no cache or ids." );
+
+=== LIST SLICE IMPLEMENTATION ===
+516:sub slice
+517-{
+518-	my( $self , $offset , $count ) = @_;
+519-	
+520-	return $self->_get_records( $offset , $count, 0 );
+521-}
+522-
+523-
+524-######################################################################
+525-=pod
+526-
+527-=item $ids = $list->ids( [$offset], [$count] )
+528-
+529-Returns an array reference containing the L<EPrints::DataObj> IDs of
+530-the items in the list.
+531-
+532-If C<$offset> is specified only IDs for items from that position
+533-onwards will be returned.
+534-
+535-If C<$count> is also specified that is the maximum number of IDs that
+536-will be returned.
+537-
+538-Returns an empty array reference if C<$offset> is out of range for
+539-this list.
+540-
+541-=cut
+542-######################################################################
+543-
+544-sub get_ids { shift->ids( @_ ) }
+545-sub ids
+546-{
+547-	my( $self , $offset , $count ) = @_;
+548-	
+549-	return $self->_get_records( $offset , $count, 1 );
+550-}
+551-
+
+=== BASELINE LIST SOURCE COMPARISON ===
+
+=== VERIFY ORIGINAL SOURCE ===
+perl_lib/EPrints/List.pm: OK
+
+=== GIT STATUS ===
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

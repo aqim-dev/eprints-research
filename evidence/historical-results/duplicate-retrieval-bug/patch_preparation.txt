@@ -1,0 +1,45 @@
+=== VERIFY CURRENT SOURCE ===
+
+=== SAVE CLEAN ORIGINAL ===
+
+=== PREPARE PROPOSED CORRECTION ===
+PASS: Proposed correction prepared
+
+=== REVIEW PROPOSED PATCH ===
+--- /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/Database.pm.original	2026-12-14 23:02:34.150486215 +0000
++++ /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/Database.pm.fixed	2026-12-14 23:02:34.179486213 +0000
+@@ -92,6 +92,7 @@
+ package EPrints::Database;
+ 
+ use DBI ();
++use Storable ();
+ use APR::UUID;
+ 
+ use EPrints;
+@@ -2637,6 +2638,19 @@
+ 		}
+ 	}
+ 
++	# Restore duplicate IDs in their original input positions.
++	if( scalar(keys %lookup) < scalar(@ids) )
++	{
++		for my $i (0..$#ids)
++		{
++			my $pos = $lookup{$ids[$i]};
++			next if $pos == $i;
++			next if !defined $data[$pos]->{$key_name};
++
++			$data[$i] = Storable::dclone( $data[$pos] );
++		}
++	}
++
+ 	# remove any objects that couldn't be retrieved
+ 	@data = grep { defined $_->{$key_name} } @data;
+ 
+
+=== VERIFY ACTIVE SOURCE UNCHANGED ===
+PASS: Active source unchanged
+
+=== GIT STATUS ===
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

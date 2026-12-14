@@ -1,0 +1,8 @@
+=== CHECK PORT 8080 ===
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+
+=== CREATE ISOLATED APACHE DIRECTORIES ===
+
+=== VERIFY DIRECTORY OWNERSHIP ===
+ls: cannot access '/tmp/eprints-apache-benchmark/*': Permission denied
+drwxr-x---+ 5 www-data www-data 4096 Dec 14 22:13 /tmp/eprints-apache-benchmark

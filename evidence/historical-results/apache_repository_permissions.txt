@@ -1,0 +1,22 @@
+=== STOP ISOLATED APACHE ===
+
+=== BACKUP MYSQL REPOSITORY ACLS ===
+
+=== CHECK DATABASE CONFIGURATION PERMISSIONS ===
+-rw-rw-rw- 1 codespace codespace 219 Dec 14 15:07 archives/epbench/cfg/cfg.d/database.pl
+Already readable: epbench
+PASS: epbench
+-rw------- 1 codespace codespace 221 Dec 14 17:28 archives/epbench84/cfg/cfg.d/database.pl
+Read access granted: epbench84
+PASS: epbench84
+
+=== CHECK REPOSITORY CONFIGURATION ACCESS ===
+Subroutine run_people_with_views redefined at (eval 520) line 7.
+Subroutine run_display_first_authorname redefined at (eval 564) line 7.
+Subroutine run_authorname_with_link redefined at (eval 564) line 35.
+Loaded repositories: epbench, epbench84
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK
+
+=== GIT STATUS ===

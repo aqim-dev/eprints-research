@@ -1,0 +1,26 @@
+=== SYSTEM APACHE SAFETY ===
+Conf eprints-benchmark disabled.
+To activate the new configuration, you need to run:
+  service apache2 reload
+
+=== VERIFY SOURCE INTEGRITY ===
+perl_lib/EPrints/Toolbox.pm: OK
+
+=== CREATE ORDERING QUERIES ===
+
+=== EXECUTE ORDERING TESTS ===
+Testing: ascending
+[EP_CACHE_TRACE] MYSQL_LIST pid=249705 time=1797288691 rows=10
+[EP_CACHE_TRACE] TABLE pid=249705 time=1797288691
+Testing: descending
+[EP_CACHE_TRACE] MYSQL_LIST pid=249711 time=1797288692 rows=10
+[EP_CACHE_TRACE] TABLE pid=249711 time=1797288692
+
+=== VERIFY EXACT XML RECORD ORDER ===
+ascending : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+PASS: ascending
+descending : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+Traceback (most recent call last):
+  File "<stdin>", line 30, in <module>
+AssertionError: ('descending', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [10, 9, 8, 7, 6, 5, 4, 3, 2, 1])
+perl_lib/EPrints/Toolbox.pm: OK

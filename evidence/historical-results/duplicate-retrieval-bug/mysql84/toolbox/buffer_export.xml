@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<eprints xmlns='http://eprints.org/ep2/data/2.0'>
+  <eprint id='http://epbench84.localhost/id/eprint/10'>
+    <eprintid>10</eprintid>
+    <rev_number>2</rev_number>
+    <eprint_status>buffer</eprint_status>
+    <userid>1</userid>
+    <dir>disk0/00/00/00/10</dir>
+    <lastmod>2026-12-14 23:09:51</lastmod>
+    <status_changed>2026-12-14 23:09:51</status_changed>
+    <type>article</type>
+    <metadata_visibility>show</metadata_visibility>
+    <creators>
+      <item>
+        <name>
+          <family>Benchmark</family>
+          <given>Researcher</given>
+        </name>
+      </item>
+    </creators>
+    <contributions>
+      <item>
+        <type>http://id.loc.gov/vocabulary/relators/aut</type>
+        <contributor>
+          <datasetid>person</datasetid>
+          <name>Benchmark, Researcher</name>
+          <entityid>1</entityid>
+        </contributor>
+      </item>
+    </contributions>
+    <title>Benchmark Research Publication 00010</title>
+    <abstract>Synthetic research publication for EPrints performance benchmarking.</abstract>
+    <date>2010</date>
+    <dates>
+      <item>
+        <date>2010</date>
+      </item>
+    </dates>
+    <full_text_status>none</full_text_status>
+    <publication>Synthetic Research Journal</publication>
+  </eprint>
+</eprints>

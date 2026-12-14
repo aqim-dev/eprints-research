@@ -1,0 +1,18 @@
+# Local environments
+.venv/
+.publication-venv/
+__pycache__/
+*.pyc
+
+# Sensitive configuration
+.env
+.env.*
+*.pem
+*.key
+*.acl
+database.pl
+web_setup_backup/
+
+# Temporary files
+*.tmp
+*.swp

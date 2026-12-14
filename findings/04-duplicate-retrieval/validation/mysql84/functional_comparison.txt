@@ -1,0 +1,358 @@
+=== VERIFY CURRENT SOURCE INTEGRITY ===
+perl_lib/EPrints/List.pm: OK
+/workspaces/eprints-benchmark-results/duplicate-retrieval-bug/Database.pm.original: OK
+
+=== PREPARE MYSQL TEST SCRIPTS ===
+
+=== VERIFY MYSQL DATABASE ===
+Version: 8.4.13
+Database: epbench84
+Publications: 10
+
+=== BASELINE DUPLICATE RETRIEVAL ===
+# Case: empty
+# Input:    []
+# Expected: []
+# Actual:   []
+ok 1 - empty: object sequence
+ok 2 - empty: object count
+# Case: single
+# Input:    [5]
+# Expected: [5]
+# Actual:   [5]
+ok 3 - single: object sequence
+ok 4 - single: object count
+# Case: unique ascending
+# Input:    [1,2,5]
+# Expected: [1,2,5]
+# Actual:   [1,2,5]
+ok 5 - unique ascending: object sequence
+ok 6 - unique ascending: object count
+# Case: unique shuffled
+# Input:    [5,2,1]
+# Expected: [5,2,1]
+# Actual:   [5,2,1]
+ok 7 - unique shuffled: object sequence
+ok 8 - unique shuffled: object count
+# Case: adjacent duplicates
+# Input:    [5,5]
+# Expected: [5,5]
+# Actual:   [5]
+not ok 9 - adjacent duplicates: object sequence
+#   Failed test 'adjacent duplicates: object sequence'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 42.
+#     Structures begin differing at:
+#          $got->[1] = Does not exist
+#     $expected->[1] = '5'
+not ok 10 - adjacent duplicates: object count
+#   Failed test 'adjacent duplicates: object count'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 48.
+#          got: '1'
+#     expected: '2'
+# Case: separated duplicates
+# Input:    [5,2,5,1]
+# Expected: [5,2,5,1]
+# Actual:   [2,5,1]
+not ok 11 - separated duplicates: object sequence
+#   Failed test 'separated duplicates: object sequence'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 42.
+#     Structures begin differing at:
+#          $got->[0] = '2'
+#     $expected->[0] = '5'
+not ok 12 - separated duplicates: object count
+#   Failed test 'separated duplicates: object count'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 48.
+#          got: '3'
+#     expected: '4'
+# Case: multiple duplicates
+# Input:    [5,2,5,2,5]
+# Expected: [5,2,5,2,5]
+# Actual:   [2,5]
+not ok 13 - multiple duplicates: object sequence
+#   Failed test 'multiple duplicates: object sequence'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 42.
+#     Structures begin differing at:
+#          $got->[0] = '2'
+#     $expected->[0] = '5'
+not ok 14 - multiple duplicates: object count
+#   Failed test 'multiple duplicates: object count'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 48.
+#          got: '2'
+#     expected: '5'
+# Case: all identical
+# Input:    [5,5,5,5]
+# Expected: [5,5,5,5]
+# Actual:   [5]
+not ok 15 - all identical: object sequence
+#   Failed test 'all identical: object sequence'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 42.
+#     Structures begin differing at:
+#          $got->[1] = Does not exist
+#     $expected->[1] = '5'
+not ok 16 - all identical: object count
+#   Failed test 'all identical: object count'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 48.
+#          got: '1'
+#     expected: '4'
+# Case: missing record
+# Input:    [5,999999,2]
+# Expected: [5,2]
+# Actual:   [5,2]
+ok 17 - missing record: object sequence
+ok 18 - missing record: object count
+# Case: duplicates and missing
+# Input:    [5,999999,5,2]
+# Expected: [5,5,2]
+# Actual:   [5,2]
+not ok 19 - duplicates and missing: object sequence
+#   Failed test 'duplicates and missing: object sequence'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 42.
+#     Structures begin differing at:
+#          $got->[1] = '2'
+#     $expected->[1] = '5'
+not ok 20 - duplicates and missing: object count
+#   Failed test 'duplicates and missing: object count'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 48.
+#          got: '2'
+#     expected: '3'
+1..20
+# Looks like you failed 10 tests of 20.
+Baseline exit code: 10
+
+=== ACTIVATE DUPLICATE RETRIEVAL FIX ===
+perl_lib/EPrints/Database.pm syntax OK
+
+=== TEST 1: DUPLICATE RETRIEVAL ===
+# Case: empty
+# Input:    []
+# Expected: []
+# Actual:   []
+ok 1 - empty: object sequence
+ok 2 - empty: object count
+# Case: single
+# Input:    [5]
+# Expected: [5]
+# Actual:   [5]
+ok 3 - single: object sequence
+ok 4 - single: object count
+# Case: unique ascending
+# Input:    [1,2,5]
+# Expected: [1,2,5]
+# Actual:   [1,2,5]
+ok 5 - unique ascending: object sequence
+ok 6 - unique ascending: object count
+# Case: unique shuffled
+# Input:    [5,2,1]
+# Expected: [5,2,1]
+# Actual:   [5,2,1]
+ok 7 - unique shuffled: object sequence
+ok 8 - unique shuffled: object count
+# Case: adjacent duplicates
+# Input:    [5,5]
+# Expected: [5,5]
+# Actual:   [5,5]
+ok 9 - adjacent duplicates: object sequence
+ok 10 - adjacent duplicates: object count
+# Case: separated duplicates
+# Input:    [5,2,5,1]
+# Expected: [5,2,5,1]
+# Actual:   [5,2,5,1]
+ok 11 - separated duplicates: object sequence
+ok 12 - separated duplicates: object count
+# Case: multiple duplicates
+# Input:    [5,2,5,2,5]
+# Expected: [5,2,5,2,5]
+# Actual:   [5,2,5,2,5]
+ok 13 - multiple duplicates: object sequence
+ok 14 - multiple duplicates: object count
+# Case: all identical
+# Input:    [5,5,5,5]
+# Expected: [5,5,5,5]
+# Actual:   [5,5,5,5]
+ok 15 - all identical: object sequence
+ok 16 - all identical: object count
+# Case: missing record
+# Input:    [5,999999,2]
+# Expected: [5,2]
+# Actual:   [5,2]
+ok 17 - missing record: object sequence
+ok 18 - missing record: object count
+# Case: duplicates and missing
+# Input:    [5,999999,5,2]
+# Expected: [5,5,2]
+# Actual:   [5,5,2]
+ok 19 - duplicates and missing: object sequence
+ok 20 - duplicates and missing: object count
+1..20
+
+=== TEST 2: METADATA INDEPENDENCE ===
+ok 1 - three objects returned
+ok 2 - object 0: correct ID
+ok 3 - object 0: complete metadata
+ok 4 - object 1: correct ID
+ok 5 - object 1: complete metadata
+ok 6 - object 2: correct ID
+ok 7 - object 2: complete metadata
+ok 8 - independent object references 0
+ok 9 - independent metadata references 0
+ok 10 - independent object references 1
+ok 11 - independent metadata references 1
+ok 12 - second object's title unaffected
+ok 13 - third object's title unaffected
+ok 14 - contributions_contributor: independent metadata container
+ok 15 - contributions_contributor/0: independent nested reference
+ok 16 - contributions_type: independent metadata container
+ok 17 - contributors_id: independent metadata container
+ok 18 - contributors_name: independent metadata container
+ok 19 - contributors_type: independent metadata container
+ok 20 - copyright_holders: independent metadata container
+ok 21 - corp_creators: independent metadata container
+ok 22 - creators_id: independent metadata container
+ok 23 - creators_name: independent metadata container
+ok 24 - creators_name/0: independent nested reference
+ok 25 - dates_date: independent metadata container
+ok 26 - dates_date_type: independent metadata container
+ok 27 - divisions: independent metadata container
+ok 28 - editors_id: independent metadata container
+ok 29 - editors_name: independent metadata container
+ok 30 - funders: independent metadata container
+ok 31 - ids_id: independent metadata container
+ok 32 - ids_id_note: independent metadata container
+ok 33 - ids_id_type: independent metadata container
+ok 34 - item_issues_comment: independent metadata container
+ok 35 - item_issues_description: independent metadata container
+ok 36 - item_issues_id: independent metadata container
+ok 37 - item_issues_reported_by: independent metadata container
+ok 38 - item_issues_resolved_by: independent metadata container
+ok 39 - item_issues_status: independent metadata container
+ok 40 - item_issues_timestamp: independent metadata container
+ok 41 - item_issues_type: independent metadata container
+ok 42 - projects: independent metadata container
+ok 43 - related_url_type: independent metadata container
+ok 44 - related_url_url: independent metadata container
+ok 45 - relation_type: independent metadata container
+ok 46 - relation_uri: independent metadata container
+ok 47 - skill_areas: independent metadata container
+ok 48 - subjects: independent metadata container
+ok 49 - nested metadata fields tested
+# Nested metadata fields: 33
+ok 50 - persistent database metadata unchanged
+1..50
+
+=== ACTIVATE LIST ORDERING FIX ===
+perl_lib/EPrints/List.pm syntax OK
+
+=== TEST 3: COMBINED LIST REGRESSION ===
+[EP_CACHE_TRACE] MYSQL_LIST pid=264673 time=1797289845 rows=10
+ok 1 - ascending: database cache order
+ok 2 - ascending: List API order
+ok 3 - ascending: record count
+ok 4 - ascending: object iteration order
+ok 5 - ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=264673 time=1797289845 rows=10
+ok 6 - descending: database cache order
+ok 7 - descending: List API order
+ok 8 - descending: record count
+ok 9 - descending: object iteration order
+ok 10 - descending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=264673 time=1797289845 rows=4
+ok 11 - shuffled ascending: database cache order
+ok 12 - shuffled ascending: List API order
+ok 13 - shuffled ascending: record count
+ok 14 - shuffled ascending: object iteration order
+ok 15 - shuffled ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=264673 time=1797289845 rows=4
+ok 16 - shuffled descending: database cache order
+ok 17 - shuffled descending: List API order
+ok 18 - shuffled descending: record count
+ok 19 - shuffled descending: object iteration order
+ok 20 - shuffled descending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=264673 time=1797289846 rows=4
+ok 21 - unordered: database cache order
+ok 22 - unordered: List API order
+ok 23 - unordered: record count
+ok 24 - unordered: object iteration order
+ok 25 - unordered: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=264673 time=1797289846 rows=0
+ok 26 - empty ascending: database cache order
+ok 27 - empty ascending: List API order
+ok 28 - empty ascending: record count
+ok 29 - empty ascending: object iteration order
+ok 30 - empty ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=264673 time=1797289846 rows=0
+ok 31 - empty descending: database cache order
+ok 32 - empty descending: List API order
+ok 33 - empty descending: record count
+ok 34 - empty descending: object iteration order
+ok 35 - empty descending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=264673 time=1797289846 rows=1
+ok 36 - single ascending: database cache order
+ok 37 - single ascending: List API order
+ok 38 - single ascending: record count
+ok 39 - single ascending: object iteration order
+ok 40 - single ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=264673 time=1797289846 rows=1
+ok 41 - single descending: database cache order
+ok 42 - single descending: List API order
+ok 43 - single descending: record count
+ok 44 - single descending: object iteration order
+ok 45 - single descending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=264673 time=1797289846 rows=4
+ok 46 - duplicates ascending: database cache order
+ok 47 - duplicates ascending: List API order
+ok 48 - duplicates ascending: record count
+ok 49 - duplicates ascending: object iteration order
+ok 50 - duplicates ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=264673 time=1797289846 rows=4
+ok 51 - duplicates descending: database cache order
+ok 52 - duplicates descending: List API order
+ok 53 - duplicates descending: record count
+ok 54 - duplicates descending: object iteration order
+ok 55 - duplicates descending: pagination
+1..55
+
+=== RESTORE ORIGINAL SOURCES ===
+perl_lib/EPrints/List.pm: OK
+PASS: Original sources restored
+
+=== TEST SUMMARY ===
+
+Baseline duplicate retrieval
+Passed: 10/20
+Failed: 10
+TAP plan: ['20']
+not ok 9 - adjacent duplicates: object sequence
+not ok 10 - adjacent duplicates: object count
+not ok 11 - separated duplicates: object sequence
+not ok 12 - separated duplicates: object count
+not ok 13 - multiple duplicates: object sequence
+not ok 14 - multiple duplicates: object count
+not ok 15 - all identical: object sequence
+not ok 16 - all identical: object count
+not ok 19 - duplicates and missing: object sequence
+not ok 20 - duplicates and missing: object count
+
+Fixed duplicate retrieval
+Passed: 20/20
+Failed: 0
+TAP plan: ['20']
+
+Metadata independence
+Passed: 50/50
+Failed: 0
+TAP plan: ['50']
+
+Combined LIST regression
+Passed: 55/55
+Failed: 0
+TAP plan: ['55']
+
+=== MYSQL CORRECTED IMPLEMENTATION ===
+Passed: 125/125
+Failed: 0
+
+=== FINAL SOURCE INTEGRITY ===
+perl_lib/EPrints/List.pm: OK
+PASS: Source integrity verified
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

@@ -1,0 +1,24 @@
+=== BACKUP REPOSITORY PORT CONFIGURATION ===
+
+=== CONFIGURE EPRINTS RUNTIME USER ===
+Runtime user: www-data
+Runtime group: www-data
+Repository port: 8080
+
+=== GRANT TARGETED REPOSITORY ACCESS ===
+Configured: archives/epbench/var
+Configured: archives/epbench/html
+Configured: archives/epbench/documents
+
+=== VERIFY WRITE PERMISSIONS ===
+PASS: archives/epbench/var
+PASS: archives/epbench/html
+PASS: archives/epbench/documents
+
+=== VERIFY EPRINTS INITIALIZATION ===
+EPrints initialized successfully
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK
+
+=== GIT STATUS ===

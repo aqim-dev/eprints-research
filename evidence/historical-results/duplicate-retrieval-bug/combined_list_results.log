@@ -1,0 +1,67 @@
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289388 rows=10
+ok 1 - ascending: database cache order
+ok 2 - ascending: List API order
+ok 3 - ascending: record count
+ok 4 - ascending: object iteration order
+ok 5 - ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=10
+ok 6 - descending: database cache order
+ok 7 - descending: List API order
+ok 8 - descending: record count
+ok 9 - descending: object iteration order
+ok 10 - descending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=4
+ok 11 - shuffled ascending: database cache order
+ok 12 - shuffled ascending: List API order
+ok 13 - shuffled ascending: record count
+ok 14 - shuffled ascending: object iteration order
+ok 15 - shuffled ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=4
+ok 16 - shuffled descending: database cache order
+ok 17 - shuffled descending: List API order
+ok 18 - shuffled descending: record count
+ok 19 - shuffled descending: object iteration order
+ok 20 - shuffled descending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=4
+ok 21 - unordered: database cache order
+ok 22 - unordered: List API order
+ok 23 - unordered: record count
+ok 24 - unordered: object iteration order
+ok 25 - unordered: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=0
+ok 26 - empty ascending: database cache order
+ok 27 - empty ascending: List API order
+ok 28 - empty ascending: record count
+ok 29 - empty ascending: object iteration order
+ok 30 - empty ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=0
+ok 31 - empty descending: database cache order
+ok 32 - empty descending: List API order
+ok 33 - empty descending: record count
+ok 34 - empty descending: object iteration order
+ok 35 - empty descending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=1
+ok 36 - single ascending: database cache order
+ok 37 - single ascending: List API order
+ok 38 - single ascending: record count
+ok 39 - single ascending: object iteration order
+ok 40 - single ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=1
+ok 41 - single descending: database cache order
+ok 42 - single descending: List API order
+ok 43 - single descending: record count
+ok 44 - single descending: object iteration order
+ok 45 - single descending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=4
+ok 46 - duplicates ascending: database cache order
+ok 47 - duplicates ascending: List API order
+ok 48 - duplicates ascending: record count
+ok 49 - duplicates ascending: object iteration order
+ok 50 - duplicates ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=4
+ok 51 - duplicates descending: database cache order
+ok 52 - duplicates descending: List API order
+ok 53 - duplicates descending: record count
+ok 54 - duplicates descending: object iteration order
+ok 55 - duplicates descending: pagination
+1..55

@@ -1,0 +1,61 @@
+=== PUBLICATION HTTP TEST ===
+
+Publication ID: 1
+HTTP: 200
+Time: 0.271249s
+Size: 28848 bytes
+    <title> Benchmark Research Publication 00001  - EPrints Performance Benchmark</title>
+
+Publication ID: 2
+HTTP: 200
+Time: 0.204216s
+Size: 28760 bytes
+    <title> Benchmark Research Publication 00002  - EPrints Performance Benchmark</title>
+
+Publication ID: 8
+HTTP: 200
+Time: 0.212760s
+Size: 28760 bytes
+    <title> Benchmark Research Publication 00008  - EPrints Performance Benchmark</title>
+
+=== LOGIN PAGE ===
+HTTP: 401
+Time: 0.003159s
+
+=== INDEXING QUEUE STRUCTURE ===
+Tables_in_epbench (%queue%)
+event_queue
+event_queue__ordervalues_en
+Tables_in_epbench (%event%)
+event_queue
+event_queue__ordervalues_en
+
+=== RECENT APACHE ERRORS ===
+EPrints System Error inducing stack dump
+ at /workspaces/eprints3.5/perl_lib/EPrints.pm line 214.
+	EPrints::abort("EPrints") called at /workspaces/eprints3.5/perl_lib/EPrints/Config.pm line 268
+	EPrints::Config::load_repository_config_module("epbench84") called at /workspaces/eprints3.5/perl_lib/EPrints/Repository.pm line 554
+	EPrints::Repository::load_config(EPrints::Repository=HASH(0x5a2cdf8651d8)) called at /workspaces/eprints3.5/perl_lib/EPrints/Repository.pm line 154
+	EPrints::Repository::new("EPrints::Repository", "epbench84", "db_connect", 0) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 758
+	EPrints::repository(EPrints=HASH(0x5a2cde1dfa58), "epbench84", "db_connect", 0) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 868
+	EPrints::load_repositories(EPrints=HASH(0x5a2cde1dfa58)) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 648
+	EPrints::post_config_handler(APR::Pool=SCALAR(0x5a2cddb9a5d0), APR::Pool=SCALAR(0x5a2cddb9a708), APR::Pool=SCALAR(0x5a2cde3c65b8), Apache2::ServerRec=SCALAR(0x5a2cddb9ab88)) called at -e line 0
+	eval {...} called at -e line 0
+[Mon Dec 14 22:14:36.748991 2026] [mpm_prefork:notice] [pid 226273] AH00163: Apache/2.4.58 (Ubuntu) mod_perl/2.0.13 Perl/v5.38.2 configured -- resuming normal operations
+[Mon Dec 14 22:14:36.749029 2026] [core:notice] [pid 226273] AH00094: Command line: '/usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf'
+[Mon Dec 14 22:16:51.133107 2026] [mpm_prefork:notice] [pid 226273] AH00169: caught SIGTERM, shutting down
+Subroutine run_people_with_views redefined at (eval 522) line 7.
+Subroutine run_display_first_authorname redefined at (eval 566) line 7.
+Subroutine run_authorname_with_link redefined at (eval 566) line 35.
+[Mon Dec 14 22:17:21.095934 2026] [:warn] [pid 227995] EPrints Warning! 'epbench84' is configured for port 80 but Apache has not been configured to listen on that port. To fix this add to your main Apache configuration file: Listen 80
+[Mon Dec 14 22:17:21.103287 2026] [perl:notice] [pid 227995] EPrints archives loaded: epbench84, epbench
+Subroutine run_people_with_views redefined at (eval 522) line 7.
+Subroutine run_display_first_authorname redefined at (eval 566) line 7.
+Subroutine run_authorname_with_link redefined at (eval 566) line 35.
+[Mon Dec 14 22:17:21.994000 2026] [:warn] [pid 228031] EPrints Warning! 'epbench84' is configured for port 80 but Apache has not been configured to listen on that port. To fix this add to your main Apache configuration file: Listen 80
+[Mon Dec 14 22:17:22.001024 2026] [perl:notice] [pid 228031] EPrints archives loaded: epbench84, epbench
+[Mon Dec 14 22:17:22.006586 2026] [mpm_prefork:notice] [pid 228031] AH00163: Apache/2.4.58 (Ubuntu) mod_perl/2.0.13 Perl/v5.38.2 configured -- resuming normal operations
+[Mon Dec 14 22:17:22.006606 2026] [core:notice] [pid 228031] AH00094: Command line: '/usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf'
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK

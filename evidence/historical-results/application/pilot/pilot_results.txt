@@ -1,0 +1,55 @@
+=== VERIFY SOURCE INTEGRITY ===
+
+=== PREPARE BASELINE SOURCES ===
+
+=== ACTIVATE COMMON TOOLBOX FIX ===
+
+=== IMPLEMENTATION: baseline ===
+Testing epbench / baseline
+	User time (seconds): 0.00
+	System time (seconds): 0.00
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.84
+	Maximum resident set size (kbytes): 6400
+Export bytes: 12615
+Testing epbench84 / baseline
+	User time (seconds): 0.00
+	System time (seconds): 0.00
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.89
+	Maximum resident set size (kbytes): 6272
+Export bytes: 12585
+
+=== IMPLEMENTATION: optimized ===
+Testing epbench / optimized
+	User time (seconds): 0.00
+	System time (seconds): 0.00
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.82
+	Maximum resident set size (kbytes): 6400
+Export bytes: 12615
+Testing epbench84 / optimized
+	User time (seconds): 0.00
+	System time (seconds): 0.00
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.84
+	Maximum resident set size (kbytes): 6400
+Export bytes: 12585
+
+=== RESTORE SOURCES ===
+PASS: All sources restored
+
+=== VERIFY XML EXPORTS ===
+epbench      baseline   IDs: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+PASS: All 10 publication IDs verified
+epbench      optimized  IDs: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+PASS: All 10 publication IDs verified
+PASS: epbench export sequence equivalent
+epbench84    baseline   IDs: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+PASS: All 10 publication IDs verified
+epbench84    optimized  IDs: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+PASS: All 10 publication IDs verified
+PASS: epbench84 export sequence equivalent
+
+TOTAL: 4/4 verified exports
+
+=== FINAL SOURCE INTEGRITY ===
+PASS: Source integrity verified
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

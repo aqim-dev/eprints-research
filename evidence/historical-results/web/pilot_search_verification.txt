@@ -1,0 +1,165 @@
+=== SIMPLE SEARCH ===
+HTTP: 302
+Time: 0.005448s
+Size: 214 bytes
+
+=== SEARCH PAGE TITLE ===
+<title>302 Found</title>
+
+=== SEARCH RESULT TITLES ===
+
+=== UNIQUE MATCHING TITLES ===
+0
+
+=== SEARCH FORM PARAMETERS ===
+
+=== OWNED EPRINTS LIST IMPLEMENTATION ===
+960:sub owned_eprints_list
+961-{
+962-	my( $self, %opts ) = @_;
+963-		
+964-	$opts{dataset} = $self->{session}->dataset( "eprint" ) if !defined $opts{dataset};
+965-
+966-	my $fn = $self->{session}->config( "get_users_owned_eprints" );
+967-	if( !defined $fn )
+968-	{
+969-		return $self->owned_eprints_list_actual( %opts );
+970-	}
+971-	
+972-	return &$fn( $self->{session}, $self, %opts );
+973-}
+974-
+975:sub owned_eprints_list_actual
+976-{
+977-	my( $self, %opts ) = @_;
+978-
+979-	my $searchexp = $opts{dataset}->prepare_search( %opts );
+980-
+981-	$searchexp->add_field( $opts{dataset}->field( "userid" ), $self->id );
+982-
+983-	return $searchexp->perform_search;
+984-}
+985-
+986-######################################################################
+987-=pod
+988-
+989-=item $list = $user->editable_eprints_list( %opts )
+990-
+991-Returns a L<EPrints::List> of L<EPrints::DataObj::EPrint>s that match 
+992-this user's editorial search expressions. If the user has no editorial 
+993-scope a list of all eprints that match the given C<%opts> is returned.
+994-
+995-C<%opts> is passed to a L<EPrints::Search> which is used to filter the 
+996-results. 
+997-
+998- $list = $user->editable_eprints_list(
+999-     dataset => $repo->dataset( "buffer" ),
+1000- );
+1001-
+1002-=cut
+1003-######################################################################
+1004-
+1005-sub editable_eprints_list
+1006-{
+1007-	my( $self, %opts ) = @_;
+1008-
+1009-	$opts{dataset} = $self->{session}->dataset( "eprint" ) if !defined $opts{dataset};
+1010-
+1011-	if( !$self->is_set( 'editperms' ) )
+1012-	{
+1013-		return $opts{dataset}->search(
+1014-			custom_order => "-datestamp",
+1015-			%opts );
+1016-	}
+1017-
+1018-	my @conds;
+1019-
+1020-	my $editperms = $self->{dataset}->get_field( "editperms" );
+1021-	foreach my $sv ( @{$self->get_value( 'editperms' )} )
+1022-	{
+1023-		push @conds, $editperms->make_searchexp(
+1024-			$self->{session},
+1025-			$sv )->get_conditions;
+1026-	}
+1027-
+1028-	my $cond = EPrints::Search::Condition->new( "OR", @conds );
+1029-
+1030-	# Condition::process() doesn't check dataset filters, so manually
+1031-	# add them here
+1032-	$opts{filters} = [] if !defined $opts{filters};
+1033-	push @{$opts{filters}}, $opts{dataset}->get_filters;
+1034-
+1035-	if( EPrints::Utils::is_set( $opts{filters} ) )
+1036-	{
+1037-		my $searchexp = $opts{dataset}->prepare_search( %opts );
+1038-		$cond = EPrints::Search::Condition->new( "AND",
+1039-			$searchexp->get_conditions,
+1040-			$cond );
+1041-	}
+1042-
+1043-	my $ids = $cond->process( session => $self->{session}, dataset => $opts{dataset} );
+1044-
+1045-	return EPrints::List->new(
+1046-		session => $self->{session},
+1047-		dataset => $opts{dataset},
+1048-		ids => $ids,
+1049-		order => "-datestamp" );
+1050-}
+1051-
+1052-
+1053-######################################################################
+1054-=pod
+1055-
+1056-=item $boolean = $user->has_owner( $possible_owner )
+1057-
+1058-Returns C<true> if C<$possible_owner> is the same as this user.
+1059-
+1060-=cut
+1061-######################################################################
+1062-
+1063-sub has_owner
+1064-{
+1065-	my( $self, $possible_owner ) = @_;
+1066-
+1067-	if( $possible_owner->get_value( "userid" ) == $self->get_value( "userid" ) )
+1068-	{
+1069-		return 1;
+1070-	}
+1071-
+1072-	return 0;
+1073-}
+1074-
+1075-
+1076-######################################################################
+1077-=pod
+1078-
+1079-=item $ok = $user->mail( $subjectid, $message, [$replyto, $email, $cc_list] )
+1080-
+1081-Send an email to this user. 
+1082-
+1083-C<$subjectid> is the ID of a phrase to use as the subject of this 
+1084-email.
+1085-
+1086-C<$message> is an XML DOM object describing the message in simple 
+1087-XHTML.
+1088-
+1089-C<$replyto> is the reply to address for this email, if different to 
+1090-the repository default.
+1091-
+1092-C<$email> is the email address to send this email to if different from
+1093-this users configured email address.
+1094-
+1095-C<$cc_list> is an optional CC list (array reference)
+1096-
+1097-Returns C<true> if the email was sent OK.
+1098-
+1099-=cut
+1100-######################################################################
+1101-
+1102-sub mail
+1103-{
+1104-	my( $self,   $subjectid, $message, $replyto,  $email, $cc_list ) = @_;	#EPrints Services/sf2 2010-11-18 added optional cc_list (array ref) for GREENWICH-17
+1105-	#   User   , string,     DOM,      User/undef Other Email
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK

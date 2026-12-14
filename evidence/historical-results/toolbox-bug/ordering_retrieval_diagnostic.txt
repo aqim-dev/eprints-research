@@ -1,0 +1,245 @@
+=== COMPLETE RECORD RETRIEVAL ===
+
+######################################################################
+#
+# $ids/@dataobjs = $list->_get_records ( $offset, $count, $justids )
+#
+# Method which sessions getting objects or just ids.
+#
+######################################################################
+
+sub _get_records
+{
+	my ( $self , $offset , $count, $justids ) = @_;
+
+	$offset = $offset || 0;
+	# $count = $count || 1; # unspec. means ALL not 1.
+	$justids = $justids || 0;
+
+	my @ids;
+	if( defined $self->{ids} )
+	{
+		if( $offset > $#{$self->{ids}} )
+		{
+			@ids = ();
+		}
+		if( !defined $count || $offset+$count > @{$self->{ids}} )
+		{
+			@ids = @{$self->{ids}}[$offset..$#{$self->{ids}}];
+		}
+		else
+		{
+			@ids = @{$self->{ids}}[$offset..$offset+$count-1];
+		}
+	}
+	else
+	{
+		my $cachemap = $self->{session}->get_database->get_cachemap( $self->{cache_id} );
+		@ids = $self->{session}->get_database->get_cache_ids( $self->{dataset}, $cachemap, $offset, $count );
+	}
+
+	return \@ids if $justids;
+	return $self->{session}->get_database->get_dataobjs( $self->{dataset}, @ids );
+}
+
+
+######################################################################
+=pod
+
+=item $list->map( $function, $info )
+
+Map the given C<$function> pointer to all the items in the list, in
+order. This loads the items in batches of 100 to reduce memory
+requirements.
+
+C<$info> is a hash reference which will be passed to the function each
+time and is useful for holding or collecting state.
+
+Example:
+
+ my $info = { matches => 0 };
+ $list->map( \&deal, $info );
+ print "Matches: ".$info->{matches}."\n";
+
+
+ sub deal
+ {
+ 	my( $session, $dataset, $eprint, $info ) = @_;
+
+ 	if( $eprint->get_value( "a" ) eq $eprint->get_value( "b" ) ) {
+ 		$info->{matches} += 1;
+ 	}
+ }	
+
+=== LIST CONSTRUCTOR ===
+=item $list = EPrints::List->new( repository => $repository, dataset => $dataset, ids => $ids, [order => $order] );
+
+=item $list = EPrints::List->new( repository => $repository, dataset => $dataset, [desc => $desc], [desc_order => $desc_order], cache_id => $cache_id );
+
+B<N.B.> This method will be called infrequently as lists will
+generally created by an L<EPrints::Search>.
+
+Creates a new list object in memory only. Lists will be
+cached if any method requiring order is called or an explicit
+C<cache()> method is called.
+
+A serialised version of the search expression which created this list
+is store in the instance variable called  C<encoded>, if such a search
+expression exists.
+
+If C<keep_cache> instance variable is set to C<true> then the cache
+will not be disposed of at the end of the current L<EPrints::Session>.
+If C<cache_id> is set then C<keep_cache> is automatically set to
+C<true>.
+
+=cut
+######################################################################
+sub new
+{
+	my( $class, %self ) = @_;
+
+	$self{session} = $self{repository} if !defined $self{session};
+
+	my $self = \%self;
+#	$self->{session} = $opts{session} || $opts{repository};
+#	$self->{dataset} = $opts{dataset};
+#	$self->{ids} = $opts{ids};
+#	$self->{order} = $opts{order};
+#	$self->{encoded} = $opts{encoded};
+#	$self->{cache_id} = $opts{cache_id};
+#	$self->{keep_cache} = $opts{keep_cache};
+#	$self->{searchexp} = $opts{searchexp};
+
+	if( !defined $self->{cache_id} && !defined $self->{ids} )
+	{
+		EPrints::abort( "cache_id or ids must be defined in a EPrints::List->new()" );
+	}
+	if( !defined $self->{session} )
+	{
+		EPrints::abort( "session must be defined in a EPrints::List->new()" );
+	}
+	if( !defined $self->{dataset} )
+	{
+		EPrints::abort( "dataset must be defined in a EPrints::List->new()" );
+	}
+	bless $self, $class;
+
+	if( $self->{cache_id} )
+	{
+		$self->{keep_cache} = 1;
+	}
+
+	if( $self->{keep_cache} )
+	{
+		$self->cache;
+	}
+
+	return $self;
+}
+
+
+######################################################################
+=pod
+
+=item $new_list = $list->reorder( $new_order );
+
+
+=== COMPLETE LIST CACHE FUNCTION ===
+######################################################################
+
+sub cache
+{
+	my( $self ) = @_;
+
+	return if( defined $self->{cache_id} );
+
+	if( $self->_matches_none && !$self->{keep_cache} )
+	
+	{
+		# not worth caching zero in a temp table!
+		return;
+	}
+
+#	if( defined $self->{ids} && scalar @{$self->{ids}} < 2 )
+#	{
+#		# not worth caching one item either. Can't sort one
+#		# item can you?
+#		return;
+#	}
+
+	my $db = $self->{session}->get_database;
+	if( $self->_matches_all )
+	{
+		$self->{cache_id} = $db->cache(
+			$self->{encoded},
+			$self->{dataset},
+			"ALL",
+			$self->{order} );
+		$self->{ids} = undef;
+		return;	
+	}
+
+	my $ids = $self->{ids};
+	$self->{cache_id} = $db->cache(
+		$self->{encoded},
+		$self->{dataset},
+		"LIST",	
+		undef,
+		$ids );
+
+	if( defined $self->{order} )
+	{
+		my $srctable = $db->cache_table( $self->{cache_id} );
+
+		my $new_cache_id = $db->cache(
+			$self->{encoded},
+			$self->{dataset},
+			$srctable,
+			$self->{order} );
+
+		# clean up intermediate cache table
+		$self->{session}->get_database->drop_cache( $self->{cache_id} );
+
+		$self->{cache_id} = $new_cache_id;
+	}
+}
+
+######################################################################
+=pod
+
+=item $cache_id = $list->get_cache_id
+
+Returns the ID of the cache table for this list or C<undef> is no
+such cache table exists.
+
+This method should not generally need to be called as caching should
+be managed internally.
+
+=cut
+
+=== ORDERING TABLE CONTENTS ===
+original_id	ordering_id
+10	10
+9	9
+8	8
+7	7
+6	6
+5	5
+4	4
+3	3
+2	2
+1	1
+
+=== EXACT TEST QUERIES ===
+<search order="eprintid"><true/></search>
+<search order="-eprintid"><true/></search>
+
+=== VERIFY DATABASE INSTRUMENTATION ===
+PASS: Both instrumented files unchanged
+
+=== VERIFY TOOLBOX ===
+perl_lib/EPrints/Toolbox.pm: OK
+
+=== GIT STATUS ===
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

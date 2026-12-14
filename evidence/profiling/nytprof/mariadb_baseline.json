@@ -1,0 +1,14 @@
+{
+   "elapsed_seconds" : 3.11678004264832,
+   "hwm_after_kb" : 188464,
+   "hwm_before_kb" : 188456,
+   "inserts" : 10000,
+   "records" : 10000,
+   "repository" : "epbench",
+   "rows_per_second" : 3208.43943530357,
+   "rss_after_kb" : 188464,
+   "rss_before_kb" : 188456,
+   "sys_cpu_seconds" : 0.12,
+   "user_cpu_seconds" : 0.17,
+   "verified" : "PASS"
+}

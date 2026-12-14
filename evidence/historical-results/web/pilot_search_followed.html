@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+  <head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Item matches "Benchmark" - EPrints Performance Benchmark</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="shortcut icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="text/javascript">
+// <![CDATA[
+var eprints_logged_in_usertype = 0;
+var eprints_logged_in_username = 0;
+var eprints_staff_logged_in = false;
+var eprints_logged_in = false;
+var eprints_lang_id = "en";
+var eprints_http_root = "http://epbench.localhost:8080";
+var eprints_logged_in_userid = 0;
+var eprints_http_cgiroot = "http://epbench.localhost:8080/cgi";
+var eprints_oai_archive_id = "epbench.localhost";
+// ]]></script>
+    <style type="text/css">.ep_logged_in { display: none }</style>
+    <link rel="stylesheet" type="text/css" href="/style/auto-3.5.0.css?1797286646" />
+    <script type="text/javascript" src="/javascript/auto-3.5.0.js?1797286646">
+//padder
+</script>
+    <!--[if lte IE 6]>
+        <link rel="stylesheet" type="text/css" href="/style/ie6.css" />
+   <![endif]-->
+    <meta name="Generator" content="EPrints 3.5.0" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta http-equiv="Content-Language" content="en" />
+    <link rel="Top" href="http://epbench.localhost:8080/" />
+    <link rel="Sword" href="http://epbench.localhost:8080/sword-app/servicedocument" />
+    <link rel="SwordDeposit" href="http://epbench.localhost:8080/id/contents" />
+    <link rel="Search" type="text/html" href="http://epbench.localhost:8080/cgi/search" />
+    <link rel="Search" type="application/opensearchdescription+xml" href="http://epbench.localhost:8080/cgi/opensearchdescription" title="EPrints Performance Benchmark" />
+    
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=HTML&amp;_action_export_redir=1" type="text/html; charset=utf-8" title="HTML Citation" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=Refer&amp;_action_export_redir=1" type="text/plain" title="Refer" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=Ids&amp;_action_export_redir=1" type="text/plain; charset=utf-8" title="Object IDs" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=ContextObject&amp;_action_export_redir=1" type="text/xml; charset=utf-8" title="OpenURL ContextObject" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=RSS2&amp;_action_export_redir=1" type="application/rss+xml; charset=utf-8" title="RSS 2.0" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=Atom&amp;_action_export_redir=1" type="application/atom+xml;charset=utf-8" title="Atom" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=DC&amp;_action_export_redir=1" type="text/plain; charset=utf-8" title="Dublin Core" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=Text&amp;_action_export_redir=1" type="text/plain; charset=utf-8" title="ASCII Citation" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=RIS&amp;_action_export_redir=1" type="text/plain" title="Reference Manager" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=RSS&amp;_action_export_redir=1" type="application/rss+xml" title="RSS 1.0" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=METS&amp;_action_export_redir=1" type="text/xml; charset=utf-8" title="METS" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=EndNote&amp;_action_export_redir=1" type="text/plain; charset=utf-8" title="EndNote" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=Urls&amp;_action_export_redir=1" type="text/html; charset=utf-8" title="Document URLs" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=BundleUser&amp;_action_export_redir=1" type="application/zip" title="Bundle" />
+    <link rel="alternate" href="?cache&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;output=BibTeX&amp;_action_export_redir=1" type="text/plain; charset=utf-8" title="BibTeX" />
+  </head>
+  <body>
+    
+    <div id="wrapper">
+      <header class="">
+        <nav class="navbar navbar-expand-lg p-0 d-none d-sm-block" style="background: #eeeeee;">
+          <div class="container-fluid ">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav_keyTools" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation" style="border: none;">
+              <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse ps-3 text-nowrap" id="navbarNav_keyTools">
+              <hr class="d-none d-md-block my-1" />
+              <ul class="navbar-nav ms-auto" id="ep_tm_menu_tools"><li class="nav-item"><a href="/cgi/users/home" class="nav-link text-black">Login</a></li><li class="nav-item"><a href="/cgi/register" class="nav-link text-black">Create Account</a></li></ul>
+            </div>
+          </div>
+        </nav>
+        <nav class="navbar navbar-expand-sm p-3 border" style="background: #FFFFFF;">
+          <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+              <img src="/images/eprints-url-logo.png" alt="EPrints logo with URL" width="150" />
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav_mainNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation" style="border: none;">
+              <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav_mainNav">
+              <ul role="menu" class="navbar-nav ms-auto">
+                <hr class="d-block d-sm-none" />
+                <div class="d-block d-sm-none">
+                  <ul class="navbar-nav ms-auto" id="ep_tm_menu_tools"><li class="nav-item"><a href="/cgi/users/home" class="nav-link text-black">Login</a></li><li class="nav-item"><a href="/cgi/register" class="nav-link text-black">Create Account</a></li></ul>
+                </div>
+                <hr class="d-block d-sm-none" />
+                <li class="nav-item me-4">
+                  <a class="nav-link text-dark" href="/" title="Go to start page!" role="menuitem">
+                    <p class="h6" style="font-weight: 900;">
+                      Home
+                    </p>
+                  </a>
+                </li>
+                <li class="nav-item me-4">
+                  <a class="nav-link text-dark" href="/information.html" title="Get some detailed repository information!" role="menuitem">
+                    <p class="h6" style="font-weight: 900;">
+                      About
+                    </p>
+                  </a>
+                </li>
+                <li class="nav-item d-none d-sm-block">
+                  <a class="nav-link text-decoration-none text-dark d-flex" href="/view" title="Browse the items using prepared lists!" role="menuitem" menu="ep_tm_menu_browse" aria-owns="ep_tm_menu_browse">
+                    <p class="h6" style="font-weight: 900;">
+                      Browse
+                    </p>
+                    <svg width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill m-0 ms-2" viewBox="0 0 16 16">
+                      <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"></path>
+                    </svg>
+                  </a>
+                  <ul role="menu" id="ep_tm_menu_browse" style="display:none; position: absolute; right: 0; z-index: 3;" class="list-group m-2">
+                    <a href="/view/year" role="menuitem" class="list-group-item list-group-item-action p-3">
+                      Browse by 
+                      Year
+                    </a>
+                    <a href="/view/subjects" role="menuitem" class="list-group-item list-group-item-action p-3">
+                      Browse by 
+                      Subject
+                    </a>
+                    <a href="/view/divisions" role="menuitem" class="list-group-item list-group-item-action p-3">
+                      Browse by 
+                      Division
+                    </a>
+                    <a href="/view/creators" role="menuitem" class="list-group-item list-group-item-action p-3">
+                      Browse by 
+                      Author
+                    </a>
+                  </ul>
+                </li>
+                <li class="nav-item d-block d-sm-none">
+                  <a class="nav-link text-decoration-none text-dark d-flex" href="/view" title="Browse the items using prepared lists!" role="menuitem">
+                    <p class="h6" style="font-weight: 900;">
+                      Browse
+                    </p>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+        <nav class="navbar navbar-expand-lg ps-3 p-2 d-none d-md-block" style="background: #eeeeee;">
+          <div class="container-fluid" style="height: 31px;">
+            <div class="d-flex">
+              <div class="me-4">
+                <a href="/" class="text-decoration-none">
+                  <svg width="16" height="16" fill="currentColor" class="bi bi-house-fill" viewBox="0 0 16 16">
+                    <path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L8 2.207l6.646 6.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z"></path>
+                    <path d="m8 3.293 6 6V13.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5V9.293l6-6Z"></path>
+                  </svg>
+                  <span class="ms-xxl-3 text-black">EPrints Performance Benchmark</span>
+                </a>
+              </div>
+              <div class="me-3">
+                <svg width="12" height="12" fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16">
+                  <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"></path>
+                </svg>
+                <span class="sr-only">Breadcrumb</span>
+              </div>
+              <div class="me-3" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px;">
+                Item matches "Benchmark"
+              </div>
+            </div>
+          </div>
+        </nav>
+        <nav id="ep-page-title" class="navbar navbar-expand-lg bg-primary" style="background: #1A4B73;">
+          <div class="container m-auto w-100 p-4">
+            <div class="d-flex flex-column w-100">
+              <div class="d-flex my-4">
+                <h1 class="py-3 px-5 text-white" style="background: #00000040; text-transform: uppercase; font-weight: 100;">
+                  Item matches "Benchmark"
+                </h1>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </header>
+      <div id="main_content">
+        <div class="container p-3">
+          <div id="ep_messages"></div><div class="ep_search_result_area"><div class="ep_facet_list"><div><h2 class="ep_facet_heading">Item Type</h2><ul class="ep_facet_entries" data-ep-facet="type"><li class="ep_facet_entry" data-ep-facet-value="article"><label class="ep_facet_label"><input title="article" type="checkbox" />Article</label><span class="ep_facet_count">8</span></li></ul></div><div></div><div></div><div><h2 class="ep_facet_heading">Journal or Publication Title</h2><ul class="ep_facet_entries" data-ep-facet="publication"><li class="ep_facet_entry" data-ep-facet-value="Synthetic Research Journal"><label class="ep_facet_label"><input title="Synthetic Research Journal" type="checkbox" />Synthetic Research Journal</label><span class="ep_facet_count">8</span></li></ul></div><div><h2 class="ep_facet_heading">Year</h2><ul class="ep_facet_entries" data-ep-facet="date"><li class="ep_facet_entry" data-ep-facet-value="2001"><label class="ep_facet_label"><input title="2001" type="checkbox" />2001</label><span class="ep_facet_count">1</span></li><li style="margin-top: 0px;" class="ep_facet_entry" data-ep-facet-value="2002"><label class="ep_facet_label"><input title="2002" type="checkbox" />2002</label><span class="ep_facet_count">1</span></li><li style="margin-top: 0px;" class="ep_facet_entry" data-ep-facet-value="2003"><label class="ep_facet_label"><input title="2003" type="checkbox" />2003</label><span class="ep_facet_count">1</span></li><li style="margin-top: 0px;" class="ep_facet_entry" data-ep-facet-value="2004"><label class="ep_facet_label"><input title="2004" type="checkbox" />2004</label><span class="ep_facet_count">1</span></li><li style="margin-top: 0px;" class="ep_facet_entry" data-ep-facet-value="2005"><label class="ep_facet_label"><input title="2005" type="checkbox" />2005</label><span class="ep_facet_count">1</span></li><button class="ep_facet_show_more btn btn-secondary btn-sm">Show 3 more...</button><li style="display: none; margin-top: 0px;" class="ep_facet_entry" data-ep-facet-value="2006"><label class="ep_facet_label"><input title="2006" type="checkbox" />2006</label><span class="ep_facet_count">1</span></li><li style="display: none; margin-top: 0px;" class="ep_facet_entry" data-ep-facet-value="2007"><label class="ep_facet_label"><input title="2007" type="checkbox" />2007</label><span class="ep_facet_count">1</span></li><li style="display: none; margin-top: 0px;" class="ep_facet_entry" data-ep-facet-value="2008"><label class="ep_facet_label"><input title="2008" type="checkbox" />2008</label><span class="ep_facet_count">1</span></li></ul></div></div><div class="ep_search_result_list"><div class=""><div class="mb-3 ms-3"><span class="ep_search_number">8</span> results</div><div class="accordion mb-3" id="accordionResults"><div class="accordion-item"><button class="accordion-button bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapseResults" aria-expanded="true" aria-controls="collapseResults"><h2 id="resultsOptions" class="m-0"><strong>Result options</strong></h2></button><div id="collapseResults" class="accordion-collapse collapse show" aria-labelledby="resultsOptions" data-bs-parent="#accordionResults"><div class="accordion-body"><div class="d-flex ep_search_control"><div class="btn-group h-100 m-2"><a href="/cgi/search/simple?cache=urn%3Auuid%3A0745c4fa-00df-48ff-81d2-c694bb4f985c&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;screen=Search&amp;dataset=archive&amp;order=-date%2Fcreators_name%2Ftitle&amp;_action_update=1" class="btn btn-sm btn-outline-primary">Refine search</a><a href="/cgi/search/simple?screen=Search" class="btn btn-sm btn-outline-primary">New search</a></div><div class="ep_search_reorder"><form method="get" accept-charset="utf-8" action="/cgi/search/simple"><span id="order_label">Order the results: </span><select name="order" id="order" style="" class="btn btn-sm btn-outline-secondary dropdown-toggle" aria-labelledby="order_label"><option value="title/creators_name/-date">by title</option><option value="date/creators_name/title">by year (oldest first)</option><option value="-date/creators_name/title" selected="selected" data-default="data-default">by year (most recent first)</option><option value="creators_name/-date/title">by author's name</option></select><input class="btn btn-primary btn-sm m-1" value="Reorder" role="button" name="_action_search" type="submit" /><input name="dataset" value="archive" type="hidden" id="dataset_order" /><input name="screen" value="Search" type="hidden" id="screen_order" /><input name="exp" value="0|1|-date/creators_name/title|archive|-|q:abstract/creators_name/date/documents/title:ALL:IN:Benchmark|-|eprint_status:eprint_status:ANY:EQ:archive|metadata_visibility:metadata_visibility:ANY:EQ:show" type="hidden" id="exp_order" /></form></div></div></div></div></div></div></div><div class="ep_search_export"><div class="accordion mb-4" id="accordionExport"><div class="accordion-item"><button class="accordion-button collapsed bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapseExport" aria-expanded="false" aria-controls="collapseExport"><h2 id="exportOptions" class="m-0"><strong>Export options</strong></h2></button><div id="collapseExport" class="accordion-collapse collapse" aria-labelledby="exportOptions" data-bs-parent="#accordionExport"><div class="accordion-body"><div class="accordion-collapse collapse show m-0 d-flex justify-content-start" role="toolbar"><div class="accordion-body border rounded p-2 ps-3 me-2"><form action="" accept-charset="utf-8" method="get"><label for="search-export-output">Export 8 results as </label><select name="output" id="search-export-output"><option value="Text">ASCII Citation</option><option value="BibTeX">BibTeX</option><option value="BundleUser">Bundle</option><option value="Urls">Document URLs</option><option value="DC">Dublin Core</option><option value="EndNote">EndNote</option><option value="HTML">HTML Citation</option><option value="METS">METS</option><option value="Ids">Object IDs</option><option value="ContextObject">OpenURL ContextObject</option><option value="Refer">Refer</option><option value="RIS">Reference Manager</option></select><input class="btn btn-primary btn-sm m-1" type="submit" name="_action_export_redir" value="Export" role="button" /><input name="screen" value="Search" type="hidden" id="screen_export" /><input name="dataset" value="archive" type="hidden" id="dataset_export" /><input name="order" value="-date/creators_name/title" type="hidden" id="order_export" /><input name="cache" value="urn:uuid:0745c4fa-00df-48ff-81d2-c694bb4f985c" type="hidden" id="cache_export" /><input name="exp" value="0|1|-date/creators_name/title|archive|-|q:abstract/creators_name/date/documents/title:ALL:IN:Benchmark|-|eprint_status:eprint_status:ANY:EQ:archive|metadata_visibility:metadata_visibility:ANY:EQ:show" type="hidden" id="exp_export" /></form></div><div class="border rounded p-2 me-2 d-flex align-items-center"> <span class="ep_search_feed ep_search_Atom"><a href="/cgi/search/simple/export_epbench_Atom.xml?dataset=archive&amp;screen=Search&amp;_action_export=1&amp;output=Atom&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;n"><img src="/style/images/rss-fill.svg" alt="[Atom feed]" border="0" /> Atom</a></span> <span class="ep_search_feed ep_search_RSS2"><a href="/cgi/search/simple/export_epbench_RSS2.xml?dataset=archive&amp;screen=Search&amp;_action_export=1&amp;output=RSS2&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;n"><img src="/style/images/rss-fill.svg" alt="[RSS2 feed]" border="0" /> RSS 2.0</a></span> <span class="ep_search_feed ep_search_RSS"><a href="/cgi/search/simple/export_epbench_RSS.rss?screen=Search&amp;dataset=archive&amp;_action_export=1&amp;output=RSS&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;n"><img src="/style/images/rss-fill.svg" alt="[RSS feed]" border="0" /> RSS 1.0</a></span></div></div></div></div></div></div></div><div class="ep_search_results"><div class="ep_paginate_list">
+  <div class="ep_search_result">
+    <div>1.</div>
+    <div>
+      <span class="person_name">Benchmark, Researcher</span>
+  
+
+(2008)
+
+<a href="http://epbench.localhost:8080/id/eprint/8/?template=search"><em>Benchmark Research Publication 00008.</em></a>
+
+
+    Synthetic Research Journal.
+      
+        
+      
+    </div>
+    <div>
+	  <div class="ep_search_result_docs">
+        
+          
+        
+	  </div>
+    </div>
+  </div>
+
+  <div class="ep_search_result">
+    <div>2.</div>
+    <div>
+      
+
+
+    <span class="person_name">Benchmark, Researcher</span>
+  
+
+(2007)
+
+<a href="http://epbench.localhost:8080/id/eprint/7/?template=search"><em>Benchmark Research Publication 00007.</em></a>
+
+
+    Synthetic Research Journal.
+    
+    
+  
+
+
+  
+
+
+
+      
+        
+      
+    </div>
+    <div>
+	  <div class="ep_search_result_docs">
+        
+          
+        
+	  </div>
+    </div>
+  </div>
+
+  <div class="ep_search_result">
+    <div>3.</div>
+    <div>
+      
+
+
+    <span class="person_name">Benchmark, Researcher</span>
+  
+
+(2006)
+
+<a href="http://epbench.localhost:8080/id/eprint/6/?template=search"><em>Benchmark Research Publication 00006.</em></a>
+
+
+    Synthetic Research Journal.
+    
+    
+  
+
+
+  
+
+
+
+      
+        
+      
+    </div>
+    <div>
+	  <div class="ep_search_result_docs">
+        
+          
+        
+	  </div>
+    </div>
+  </div>
+
+  <div class="ep_search_result">
+    <div>4.</div>
+    <div>
+      
+
+
+    <span class="person_name">Benchmark, Researcher</span>
+  
+
+(2005)
+
+<a href="http://epbench.localhost:8080/id/eprint/5/?template=search"><em>Benchmark Research Publication 00005.</em></a>
+
+
+    Synthetic Research Journal.
+    
+    
+  
+
+
+  
+
+
+
+      
+        
+      
+    </div>
+    <div>
+	  <div class="ep_search_result_docs">
+        
+          
+        
+	  </div>
+    </div>
+  </div>
+
+  <div class="ep_search_result">
+    <div>5.</div>
+    <div>
+      
+
+
+    <span class="person_name">Benchmark, Researcher</span>
+  
+
+(2004)
+
+<a href="http://epbench.localhost:8080/id/eprint/4/?template=search"><em>Benchmark Research Publication 00004.</em></a>
+
+
+    Synthetic Research Journal.
+    
+    
+  
+
+
+  
+
+
+
+      
+        
+      
+    </div>
+    <div>
+	  <div class="ep_search_result_docs">
+        
+          
+        
+	  </div>
+    </div>
+  </div>
+
+  <div class="ep_search_result">
+    <div>6.</div>
+    <div>
+      
+
+
+    <span class="person_name">Benchmark, Researcher</span>
+  
+
+(2003)
+
+<a href="http://epbench.localhost:8080/id/eprint/3/?template=search"><em>Benchmark Research Publication 00003.</em></a>
+
+
+    Synthetic Research Journal.
+    
+    
+  
+
+
+  
+
+
+
+      
+        
+      
+    </div>
+    <div>
+	  <div class="ep_search_result_docs">
+        
+          
+        
+	  </div>
+    </div>
+  </div>
+
+  <div class="ep_search_result">
+    <div>7.</div>
+    <div>
+      <span class="person_name">Benchmark, Researcher</span>
+  
+
+(2002)
+
+<a href="http://epbench.localhost:8080/id/eprint/2/?template=search"><em>Benchmark Research Publication 00002.</em></a>
+
+
+    Synthetic Research Journal.
+      
+        
+      
+    </div>
+    <div>
+	  <div class="ep_search_result_docs">
+        
+          
+        
+	  </div>
+    </div>
+  </div>
+
+  <div class="ep_search_result">
+    <div>8.</div>
+    <div>
+      <span class="person_name">Benchmark, Researcher</span>
+  
+
+(2001)
+
+<a href="http://epbench.localhost:8080/id/eprint/1/?template=search"><em>Benchmark Research Publication 00001.</em></a>
+
+
+    Synthetic Research Journal.
+      
+        
+      
+    </div>
+    <div>
+	  <div class="ep_search_result_docs">
+        
+          
+        
+	  </div>
+    </div>
+  </div>
+</div></div><div class=""><div class="mb-3 ms-3"><span class="ep_search_number">8</span> results</div><div class="accordion mb-3" id="accordionResults"><div class="accordion-item"><button class="accordion-button bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapseResults" aria-expanded="true" aria-controls="collapseResults"><h2 id="resultsOptions" class="m-0"><strong>Result options</strong></h2></button><div id="collapseResults" class="accordion-collapse collapse show" aria-labelledby="resultsOptions" data-bs-parent="#accordionResults"><div class="accordion-body"><div class="d-flex ep_search_control"><div class="btn-group h-100 m-2"><a href="/cgi/search/simple?cache=urn%3Auuid%3A0745c4fa-00df-48ff-81d2-c694bb4f985c&amp;exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Cq%3Aabstract%2Fcreators_name%2Fdate%2Fdocuments%2Ftitle%3AALL%3AIN%3ABenchmark%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow&amp;screen=Search&amp;dataset=archive&amp;order=-date%2Fcreators_name%2Ftitle&amp;_action_update=1" class="btn btn-sm btn-outline-primary">Refine search</a><a href="/cgi/search/simple?screen=Search" class="btn btn-sm btn-outline-primary">New search</a></div><div class="ep_search_reorder"><form method="get" accept-charset="utf-8" action="/cgi/search/simple"><span id="order_after_label">Order the results: </span><select name="order" id="order" style="" class="btn btn-sm btn-outline-secondary dropdown-toggle" aria-labelledby="order_after_label"><option value="title/creators_name/-date">by title</option><option value="date/creators_name/title">by year (oldest first)</option><option value="-date/creators_name/title" selected="selected" data-default="data-default">by year (most recent first)</option><option value="creators_name/-date/title">by author's name</option></select><input class="btn btn-primary btn-sm m-1" value="Reorder" role="button" type="submit" name="_action_search" /><input name="dataset" value="archive" type="hidden" id="dataset_order" /><input name="screen" value="Search" type="hidden" id="screen_order" /><input name="exp" value="0|1|-date/creators_name/title|archive|-|q:abstract/creators_name/date/documents/title:ALL:IN:Benchmark|-|eprint_status:eprint_status:ANY:EQ:archive|metadata_visibility:metadata_visibility:ANY:EQ:show" type="hidden" id="exp_order" /></form></div></div></div></div></div></div></div></div></div><script type="text/javascript" src="/javascript/search_highlighter.js">
+//padder
+</script><script type="text/javascript">
+// <![CDATA[
+highlightSearch((element) => {
+    highlightRegExp(element.querySelectorAll(':not(mark)'), /(?<=^|[^\p{L}\p{N}])(?:Benchmark(?:['’]?s)?(?=$|[^\p{L}\p{N}]))?(?<=[\p{L}\p{N}])/gmiu);
+});
+// ]]></script>
+        </div>
+      </div>
+      <footer class="d-flex flex-wrap justify-content-between align-items-center py-3 mt-3 border-top" id="footer">
+        <div class="col-md-9 d-flex align-items-center p-3">
+          <span>EPrints Performance Benchmark is powered by <em><a href="http://eprints.org/software/">EPrints 3.5</a></em> which is developed and maintained at the <a ref="external" href="https://www.southampton.ac.uk/">University of Southampton</a> | <a href="/eprints/">About EPrints</a> | <a href="/accessibility/">Accessibility</a></span>
+        </div>
+        <ul class="nav col-md-3 justify-content-end list-unstyled d-flex p-3">
+          <a rel="external" href="https://eprints.org/software/">
+            <img alt="EPrints Logo" src="/images/eprintslogo.png" />
+            <img alt="EPrints Publications Flavour Logo" src="/images/flavour.png" style="width: 28px" />
+          </a>
+        </ul>
+      </footer>
+    </div>
+  </body>
+</html>

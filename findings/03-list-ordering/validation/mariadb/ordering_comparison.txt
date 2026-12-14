@@ -1,0 +1,31 @@
+=== VERIFY CURRENT SOURCE ===
+
+=== ACTIVATE ORIGINAL DATABASE IMPLEMENTATION ===
+
+=== EXECUTE BASELINE ORDERING TESTS ===
+Testing baseline: ascending
+Testing baseline: descending
+
+=== COMPARE BASELINE AND OPTIMIZED RESULTS ===
+
+Test: ascending
+Expected:  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+Baseline:  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+Optimized: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+Baseline correctness: PASS
+Optimized correctness: PASS
+Baseline/optimized equivalence: PASS
+
+Test: descending
+Expected:  [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+Baseline:  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+Optimized: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+Baseline correctness: FAIL
+Optimized correctness: FAIL
+Baseline/optimized equivalence: PASS
+=== SOURCES RESTORED ===
+perl_lib/EPrints/Toolbox.pm: OK
+
+=== FINAL GIT STATUS ===
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

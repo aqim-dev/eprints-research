@@ -1,0 +1,51 @@
+=== APACHE RUNTIME USER ===
+uid=33(www-data) gid=33(www-data) groups=33(www-data)
+
+=== USER SWITCH TEST ===
+www-data
+
+=== REPOSITORY DIRECTORIES ===
+drwxrwsr-x+ 5 codespace codespace 4096 Dec 14 15:03 archives/epbench/cfg
+drwxrwsr-x+ 2 codespace codespace 4096 Dec 14 15:03 archives/epbench/cgi
+drwxrwsr-x+ 3 codespace codespace 4096 Dec 14 15:03 archives/epbench/documents
+drwxrwsr-x+ 2 codespace codespace 4096 Dec 14 15:03 archives/epbench/html
+drwxrwsr-x+ 2 codespace codespace 4096 Dec 14 15:03 archives/epbench/var
+drwxrwsr-x+ 2 codespace codespace  4096 Dec 14 15:07 archives/epbench/cfg/cfg.d
+-rw-rw-rw-  1 codespace codespace   752 Dec 14 15:03 archives/epbench/cfg/issues.xml
+drwxrwsr-x+ 3 codespace codespace  4096 Dec 14 15:03 archives/epbench/cfg/lang
+-rw-rw-rw-  1 codespace codespace   300 Dec 14 15:05 archives/epbench/cfg/package.yml
+drwxrwsr-x+ 5 codespace codespace  4096 Dec 14 15:03 archives/epbench/cfg/static
+-rw-rw-rw-  1 codespace codespace 10744 Dec 14 15:03 archives/epbench/cfg/subjects
+
+=== READ PERMISSION CHECK ===
+PASS: perl_lib/EPrints.pm
+PASS: perl_lib/EPrints/SystemSettings.pm
+PASS: cfg/apache.conf
+PASS: archives/epbench/cfg/cfg.d/10_core.pl
+
+=== REPOSITORY WRITE PERMISSIONS ===
+NOT WRITABLE: archives/epbench/var
+NOT WRITABLE: archives/epbench/html
+NOT WRITABLE: archives/epbench/documents
+
+=== PERL INITIALIZATION AS APACHE USER ===
+
+------------------------------------------------------------------
+----------- EPrints System Error 2026-12-14T22:10:51Z ------------
+------------------------------------------------------------------
+We appear to be running as user: www-data (33)
+We expect to be running as user: codespace (1000)
+------------------------------------------------------------------
+EPrints System Error inducing stack dump
+ at perl_lib/EPrints.pm line 214.
+	EPrints::abort() called at /workspaces/eprints3.5/perl_lib/EPrints/System.pm line 296
+	EPrints::System::test_uid(EPrints::System::linux=HASH(0x60e4aa5662d0)) called at perl_lib/EPrints.pm line 803
+	EPrints::import("EPrints") called at -e line 0
+	main::BEGIN() called at -e line 0
+	eval {...} called at -e line 0
+
+=== APACHE LISTENER CONFIGURATION ===
+Listen 127.0.0.1:80
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK

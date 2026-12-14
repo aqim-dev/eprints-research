@@ -1,0 +1,546 @@
+=== EXISTING DEEP COPY UTILITIES ===
+perl_lib/EPrints/Bundle/EPrints.pm:116:Storable 2.34 - Latest is 3.25
+perl_lib/EPrints/DOI.pm:83:sub clone
+perl_lib/EPrints/DataObj.pm:99:use Storable qw( nfreeze );
+perl_lib/EPrints/DataObj.pm:680:sub clone
+perl_lib/EPrints/DataObj/CitationCache.pm:57:The C<%params> of the citation serialized using C<Storable::nfreeze>.
+perl_lib/EPrints/DataObj/Document.pm:439:sub clone
+perl_lib/EPrints/DataObj/EPrint.pm:684:sub clone
+perl_lib/EPrints/DataObj/EventQueue.pm:136:    $md5->add( EPrints::MetaField::Storable->freeze( $session, $data->{params} ) )
+perl_lib/EPrints/DataObj/EventQueue.pm:220:    $md5->add( EPrints::MetaField::Storable->freeze( $session, $data->{params} ) )
+perl_lib/EPrints/DataObj/File.pm:373:sub clone
+perl_lib/EPrints/MetaField.pm:373:sub clone
+perl_lib/EPrints/MetaField/Storable.pm:3:# EPrints::MetaField::Storable;
+perl_lib/EPrints/MetaField/Storable.pm:14:B<EPrints::MetaField::Storable> - serialise/unserialise Perl structures
+perl_lib/EPrints/MetaField/Storable.pm:18:This field supports arbitrary Perl data structures by serialising them using L<Storable>, up to the length of L<EPrints::MetaField::Longtext>.
+perl_lib/EPrints/MetaField/Storable.pm:20:When serialised into XML the values are further encoded in Base64 to avoid any problems with invalid XML character data being emitted by Storable.
+perl_lib/EPrints/MetaField/Storable.pm:28:package EPrints::MetaField::Storable;
+perl_lib/EPrints/MetaField/Storable.pm:30:use Storable qw();
+perl_lib/EPrints/MetaField/Storable.pm:115:	local $Storable::canonical = 1;
+perl_lib/EPrints/MetaField/Storable.pm:122:	return Storable::nfreeze( $value );
+perl_lib/EPrints/MetaField/Storable.pm:129:	return Storable::thaw( $value );
+perl_lib/EPrints/Plugin/Event.pm:13:Parameters can contain any Perl data structure that can be serialised by L<Storable>. As a special case parameters that look like an internal id are re-instantiated as the referenced object before the plugin action is called.
+perl_lib/EPrints/Repository.pm:4790:sub clone_for_me
+perl_lib/EPrints/Search.pm:673:sub clone
+perl_lib/EPrints/Utils.pm:1027:sub clone
+perl_lib/EPrints/XML.pm:322:sub clone
+perl_lib/EPrints/XML.pm:343:sub clone_node
+perl_lib/EPrints/XML/DOM.pm:260:sub clone_and_own
+perl_lib/EPrints/XML/GDOME.pm:177:sub clone_and_own
+perl_lib/EPrints/XML/GDOME.pm:257:sub clone_node
+perl_lib/EPrints/XML/LibXML.pm:178:sub clone_and_own
+
+=== DATA OBJECT CONSTRUCTION ===
+998:sub make_dataobj
+999-{
+1000-	my( $self, $epdata ) = @_;
+1001-
+1002-	my $class = $self->get_object_class;
+1003-
+1004-	return $epdata if !defined $class;
+1005-
+1006-	return $class->new_from_data(
+1007-		$self->{repository},
+1008-		$epdata,
+1009-		$self );
+1010-}
+1011-
+1012-######################################################################
+1013-=pod
+1014-
+1015-=item $obj = $ds->create_dataobj( $data )
+1016-
+1017-Returns a new object in this dataset based on $data or undef on failure.
+1018-
+1019-If $data describes sub-objects then those will also be created.
+1020-
+1021-=cut
+1022-######################################################################
+1023-
+1024-sub create_object
+1025-{
+1026-	my( $self , $session , $data ) = @_;
+1027-
+1028-	return $self->create_dataobj( $data );
+1029-}
+1030-sub create_dataobj
+1031-{
+1032-	my( $self, $data ) = @_;
+1033-	
+1034-	my $dataobj = $self->dataobj_class->create_from_data( $self->repository, $data, $self );
+1035-
+1036-	$self->run_trigger( EP_TRIGGER_CREATED, dataobj => $dataobj );
+1037-
+1038-	return $dataobj;
+1039-}
+1040-
+1041-######################################################################
+1042-=pod
+1043-
+1044-=begin InternalDoc
+1045-
+1046-=item $class = $ds->get_object_class;
+1047-
+1048-Return the perl class to which objects in this dataset belong.
+1049-
+1050-=end InternalDoc
+1051-
+1052-=cut
+1053-######################################################################
+1054-
+1055-sub get_object_class { &dataobj_class }
+1056-sub dataobj_class
+1057-{
+1058-	my( $self, $session ) = @_;
+1059-	return $self->{class};
+1060-}
+1061-
+1062-######################################################################
+1063-=pod
+
+=== DATA OBJECT COPYING ===
+158:sub new_from_data
+159-{
+160-    my( $class, $session, $data, $dataset ) = @_;
+161-
+162-    my $self = { data=>{}, changed=>{}, non_volatile_change=>0 };
+163-    $self->{session} = $session;
+164-    Scalar::Util::weaken($self->{session})
+165-        if defined &Scalar::Util::weaken;
+166-    if( defined( $dataset ) )
+167-    {
+168-        $self->{dataset} = $dataset;
+169-    }
+170-    else
+171-    {
+172-        $self->{dataset} = $session->dataset( $class->get_dataset_id );
+173-    }
+174-    bless( $self, ref($class) || $class );
+175-
+176-    if( defined $data )
+177-    {
+178-        if( $self->{dataset}->confid eq "eprint" )
+179-        {
+180-            $self->set_value( "eprint_status", $data->{"eprint_status"} );
+181-        }
+182-        foreach( keys %{$data} )
+183-        {
+184-            my $fieldname = $_;
+185-            if ( ref $data->{$fieldname} eq "ARRAY" )
+186-            {
+187-                my @datum = @{$data->{$fieldname}};
+188-                for ( my $i = 0; $i < scalar @datum; $i++ )
+189-                {
+190-                    if ( ref $datum[$i] eq "HASH" )
+191-                    {
+192-                        foreach my $k ( keys %{$datum[$i]} )
+193-                        {
+194-                            delete $data->{$fieldname}[$i]{$k} if ! defined $data->{$fieldname}[$i]{$k} || $data->{$fieldname}[$i]{$k} eq "";
+195-                        }
+196-                    }
+197-                }
+198-            }
+199-            elsif ( ref $data->{$fieldname} eq "HASH" )
+200-            {
+201-                foreach my $k ( keys %{$data->{$fieldname}} )
+202-				{
+203-					delete $data->{$fieldname}{$k} if $data->{$fieldname}{$k} eq "";
+204-                }
+205-            }
+206-
+207-            # this will cause an error if the field is unknown
+208-            $self->set_value( $fieldname, $data->{$fieldname} );
+209-        }
+210-    }
+211-
+212-    return( $self );
+213-}
+214-
+215-
+216-######################################################################
+217-=pod
+218-
+219-=item $dataobj = EPrints::DataObj::create( $session, @default_data )
+220-
+221-ABSTRACT
+222-
+223-Create a new object of this type in the database.
+224-
+225-The syntax for C<@default_data> depends on the type of data object.
+226-
+227-=cut
+228-#######################################################################
+--
+479:sub get_dataset_id
+480-{
+481-    my( $class ) = @_;
+482-
+483-    Carp::croak( "get_dataset_id must be overridden by $class" );
+484-}
+485-
+486-
+487-######################################################################
+488-=pod
+489-
+490-=item $epdata = EPrints::DataObj->xml_to_epdata( $session, $xml, %opts )
+491-
+492-Populates C<$epdata> based on C<$xml> using options in C<%opts>. This
+493-is the inverse of L</to_xml> but doesn't create a new object.
+494-
+495-=cut
+496-######################################################################
+497-
+498-sub xml_to_epdata
+499-{
+500-    my( $class, $session, $xml, %opts ) = @_;
+501-
+502-    my $epdata = {};
+503-
+504-    my $dataset = $session->dataset( $class->get_dataset_id );
+505-
+506-    my $handler = EPrints::DataObj::SAX::Handler->new(
+507-        $class, $epdata, {
+508-            %opts,
+509-            dataset => $dataset,
+510-        },
+511-    );
+512-
+513-    EPrints::XML::SAX::Generator->new(
+514-        Handler => $handler,
+515-    )->generate( $xml );
+516-
+517-    return $epdata;
+518-}
+519-
+520-
+521-######################################################################
+522-=pod
+523-
+524-=item EPrints::DataObj->export_fieldlist
+525-
+526-Returns fields to be exported by plugins that do not have pre-defined
+527-fields to export, (e.g. L<Export::XML>).
+528-
+529-=cut
+530-######################################################################
+531-
+532-sub export_fieldlist
+533-{
+534-    my( $self ) = @_;
+535-    return $self->repository->export_fieldlist_for_dataset( $self->dataset );
+536-}
+537-
+538-
+539-######################################################################
+540-=pod
+541-
+542-=item EPrints::DataObj->in_export_fieldlist
+543-
+544-Returns whether a field is in the export fieldlist for a particular
+545-data object.  Returns C<true> if there is no fieldlist restriction.
+546-
+547-=cut
+548-######################################################################
+549-
+--
+680:sub clone
+681-{
+682-	my( $self ) = @_;
+683-
+684-	my $session = $self->{session};
+685-
+686-	my $clone = $self->create_from_data( $session, $self->get_data, $self->get_dataset );
+687-
+688-	return $clone;
+689-}
+690-
+691-
+692-######################################################################
+693-=pod
+694-
+695-=item $subdataobj = $dataobj->create_subdataobj( $fieldname, $epdata )
+696-
+697-Creates and returns a new data object that is a sub-object of this 
+698-object in field C<$fieldname> with initial data C<$epdata>.
+699-
+700-Clears the sub-object cache for this C<$fieldname> which is equivalent 
+701-to:
+702-
+703- $dataobj->set_value( $fieldname, undef );
+704-
+705-=cut
+706-######################################################################
+707-
+708-sub create_subdataobj
+709-{
+710-	my( $self, $fieldname, $epdata ) = @_;
+711-
+712-	my $field = $self->dataset->field( $fieldname );
+713-	if( !defined $field )
+714-	{
+715-		EPrints::abort( "Cannot create sub-object on non-existent field $fieldname" );
+716-	}
+717-	if( !$field->isa( "EPrints::MetaField::Subobject" ) )
+718-	{
+719-		EPrints::abort( "Cannot create sub-object on non-subobject field $fieldname" );
+720-	}
+721-
+722-	# sub-objects cache is now out of date
+723-	delete $self->{data}->{$fieldname};
+724-
+725-	my $dataset = $self->repository->dataset( $field->property( "datasetid" ) );
+726-
+727-	$epdata->{_parent} = $self;
+728-
+729-	# work-around for Document expecting "eprintid" to be set as well as _parent
+730-	if( $self->isa( "EPrints::DataObj::EPrint" ) && $fieldname eq "documents" )
+731-	{
+732-		$epdata->{eprintid} = $self->id;
+733-	}
+734-
+735-	return $dataset->create_dataobj( $epdata );
+736-}
+737-
+738-
+739-######################################################################
+740-=pod
+741-
+742-=item $local_path = $dataobj->local_path
+743-
+744-Return local_path string for the history of the data object.
+745-
+746-Should be subclassed.
+747-
+748-=cut
+749-######################################################################
+750-
+--
+1368:sub get_data
+1369-{
+1370-	my( $self ) = @_;
+1371-
+1372-	return $self->{data};
+1373-}
+1374-
+1375-
+1376-######################################################################
+1377-=pod
+1378-
+1379-=item $dataset = $dataobj->get_dataset
+1380-
+1381-Returns the L<EPrints::DataSet> object to which this record belongs.
+1382-
+1383-=cut
+1384-######################################################################
+1385-
+1386-sub dataset { shift->get_dataset( @_ ) }
+1387:sub get_dataset
+1388-{
+1389-	my( $self ) = @_;
+1390-	
+1391-	return $self->{dataset};
+1392-}
+1393-
+1394-
+1395-######################################################################
+1396-=pod 
+1397-
+1398-=item $boolean = $dataobj->is_set( $fieldname )
+1399-
+1400-Returns C<true> if the field with C<$fieldname> is set in this record, 
+1401-otherwise C<false>.
+1402-
+1403-Warns if the field with C<$fieldname> does not exist.
+1404-
+1405-=cut
+1406-######################################################################
+1407-
+1408-sub is_set
+1409-{
+1410-	my( $self, $fieldname ) = @_;
+1411-
+1412-	if( !$self->{dataset}->has_field( $fieldname ) )
+1413-	{
+1414-		$self->{session}->get_repository->log(
+1415-			 "is_set( $fieldname ): Unknown field" );
+1416-		return 0;
+1417-	}
+1418-
+1419-	my $value = $self->get_value( $fieldname );
+1420-
+1421-	return EPrints::Utils::is_set( $value );
+1422-}
+1423-
+1424-
+1425-######################################################################
+1426-=pod 
+1427-
+1428-=item $boolean = $dataobj->exists_and_set( $fieldname )
+1429-
+1430-Returns C<true> if the field with C<$fieldname> is set in this record, 
+1431-otherwise C<false>.
+1432-
+1433-If the field does not exist, just return C<false>.
+1434-
+1435-This method is useful for plugins which may operate on multiple 
+1436-repositories, when field not existing is not an issue for a particular
+1437-repository.
+1438-
+1439-=cut
+1440-######################################################################
+1441-
+1442-sub exists_and_set
+1443-{
+1444-	my( $self, $fieldname ) = @_;
+1445-
+1446-	if( !$self->{dataset}->has_field( $fieldname ) )
+1447-	{	
+1448-		return 0;
+1449-	}
+1450-
+1451-	return $self->is_set( $fieldname );
+1452-}
+1453-
+1454-
+1455-######################################################################
+1456-=pod
+1457-
+
+=== DATABASE IMPORTS ===
+######################################################################
+#
+# EPrints::Database
+#
+######################################################################
+#
+#
+######################################################################
+
+
+=pod
+
+=for Pod2Wiki
+
+=head1 NAME
+
+B<EPrints::Database> - a connection to the SQL database for an eprints
+session.
+
+=head1 DESCRIPTION
+
+EPrints Database Access Module
+
+Provides access to the backend database. All database access done
+via this module, in the hope that the backend can be replaced
+as easily as possible.
+
+In most use-cases it should not be necessary to use the database 
+module directly. Instead you should use L<EPrints::DataSet> or 
+L<EPrints::MetaField> accessor methods to access objects and field 
+values respectively.
+
+=head2 Cross-database Support
+
+Any use of SQL statements must use L</quote_identifier> to quote 
+database tables and columns and quote_value to quote values. The only 
+exception to this are the EPrints::Database::* modules which provide 
+database-driver specific extensions. 
+
+=head2 Quoting SQL Values
+
+By convention variables that contain already quoted values are 
+prefixed with C<Q_> so they can be easily recognised when used in 
+string interpolation: 
+
+ my $Q_value = $db->quote_value( "Hello, World!" );
+ $db->do("SELECT $Q_value");
+
+Where possible you should avoid quoting values yourself, instead use a 
+method that accepts unquoted values which will (safely) do the work 
+for you.
+
+=head1 CONSTANTS
+
+All the C<SQL_> column types defined by Perl module L<DBI> and the 
+following:
+
+=over 4
+
+=item SQL_NULL
+
+A column value is undefined.
+
+=item SQL_NOT_NULL
+
+A column value is defined.
+
+=back
+
+=head1 INSTANCE VARIABLES
+
+=over 4
+
+=item $self->{session}
+
+The L<EPrints::Session> which is associated with this database 
+connection.
+
+=item $self->{debug}
+
+If C<true> then SQL is logged.
+
+=item $self->{dbh}
+
+The handle on the actual database connection.
+
+=back
+
+=cut
+######################################################################
+
+package EPrints::Database;
+
+use DBI ();
+use APR::UUID;
+
+use EPrints;
+
+require Exporter;
+@ISA = qw( Exporter );
+
+use constant {
+	SQL_NULL => 0,
+	SQL_NOT_NULL => 1,
+	SQL_VARCHAR => DBI::SQL_VARCHAR,
+	SQL_LONGVARCHAR => DBI::SQL_LONGVARCHAR,
+	SQL_VARBINARY => DBI::SQL_VARBINARY,
+	SQL_LONGVARBINARY => DBI::SQL_LONGVARBINARY,
+	SQL_TINYINT => DBI::SQL_TINYINT,
+	SQL_SMALLINT => DBI::SQL_SMALLINT,
+	SQL_INTEGER => DBI::SQL_INTEGER,
+	SQL_BIGINT => DBI::SQL_BIGINT,
+	SQL_REAL => DBI::SQL_REAL,
+	SQL_DOUBLE => DBI::SQL_DOUBLE,
+	SQL_DATE => DBI::SQL_DATE,
+	SQL_TIME => DBI::SQL_TIME,
+	SQL_CLOB => DBI::SQL_CLOB,
+	SQL_DECIMAL => DBI::SQL_DECIMAL,
+	SQL_JSON => 999,
+};
+
+=== STORABLE AVAILABILITY ===
+Storable version: 3.32
+
+=== SYNTHETIC MULTIPLE-VALUE METADATA ===
+Tables_in_epbench (eprint%creators%)
+eprint_corp_creators
+eprint_creators_id
+eprint_creators_name
+
+=== VERIFY DATABASE INSTRUMENTATION ===
+Database.pm: OK
+mysql.pm: OK
+
+=== GIT STATUS ===
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

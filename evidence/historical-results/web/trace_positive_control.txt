@@ -1,0 +1,22 @@
+=== INSTRUMENTATION INTEGRITY ===
+PASS: Both instrumented files verified
+
+=== POSITIVE CONTROL ===
+[EP_CACHE_TRACE] MYSQL_LIST pid=240246 time=1797287765 rows=10
+{
+   "elapsed_seconds" : 0.000929832458496094,
+   "hwm_after_kb" : 134600,
+   "hwm_before_kb" : 134596,
+   "inserts" : 1,
+   "records" : 10,
+   "repository" : "epbench",
+   "rows_per_second" : 10754.6256410256,
+   "rss_after_kb" : 134600,
+   "rss_before_kb" : 134596,
+   "sys_cpu_seconds" : 0,
+   "user_cpu_seconds" : 0,
+   "verified" : "PASS"
+}
+
+=== APACHE LOG CONFIGURATION ===
+grep: /tmp/eprints-apache-benchmark/apache2.conf: Permission denied

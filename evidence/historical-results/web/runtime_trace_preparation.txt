@@ -1,0 +1,295 @@
+=== OPTIMIZED LIST CACHE ===
+896:sub _cache_from_LIST
+897-{
+898-	my( $self, $cachemap, $dataset, $srctable, $order, $list ) = @_;
+899-
+900-	return unless @$list;
+901-
+902-	my $cache_table = $self->quote_identifier(
+903-		$cachemap->get_sql_table_name
+904-	);
+905-
+906-	my $batch_size = 500;
+907-	my $total = scalar @$list;
+908-	my %statements;
+909-
+910-	for( my $offset = 0; $offset < $total; $offset += $batch_size )
+911-	{
+912-		my $count = $total - $offset;
+913-		$count = $batch_size if $count > $batch_size;
+914-
+915-		if( !defined $statements{$count} )
+916-		{
+917-			my $sql = "INSERT INTO ".$cache_table." VALUES ".
+918-				join( ",", ("(?,?)") x $count );
+919-
+920-			$statements{$count} = $self->prepare( $sql );
+921-		}
+922-
+923-		my @values;
+924-
+925-		for( my $i = $offset; $i < $offset + $count; ++$i )
+926-		{
+927-			push @values, $i + 1, $list->[$i];
+928-		}
+929-
+930-		my $sth = $statements{$count};
+931-
+932-		$sth->execute( @values )
+933-			or EPrints::abort( $sth->errstr );
+934-	}
+935-}
+936-
+937-sub _create_table
+938-{
+939-	my( $self, $table, $primary_key, $columns ) = @_;
+940-
+941-	my $sql = "";
+942-
+943-	$sql .= "CREATE TABLE ".$self->quote_identifier($table)." (";
+944-	$sql .= join(', ', @$columns);
+945-	if( @$primary_key )
+946-	{
+947-		$sql .= ", PRIMARY KEY(".join(', ', map { $self->quote_identifier($_) } @$primary_key).")";
+948-	}
+949-	$sql .= ")";
+950-	$sql .= " DEFAULT CHARSET=".$self->get_default_charset;
+951-	
+952-	my $engine = $self->{session}->config( "dbengine" );
+953-	$sql .= " ENGINE=$engine" if $engine;
+954-
+955-	return $self->do($sql);
+956-}
+957-
+958-1; # For use/require success
+959-
+960-######################################################################
+961-=pod
+
+=== GENERIC LIST CACHE ===
+2159:sub _cache_from_LIST
+2160-{
+2161-	my( $self, $cachemap, $dataset, $srctable, $order, $list ) = @_;
+2162-
+2163-	my $cache_table  = $cachemap->get_sql_table_name;
+2164-
+2165-	my $sth = $self->prepare( "INSERT INTO ".$self->quote_identifier($cache_table)." VALUES (?,?)" );
+2166-	my $i = 0;
+2167-	foreach( @{$list} )
+2168-	{
+2169-		$sth->execute( ++$i, $_ );
+2170-	}
+2171-}
+2172-
+2173-sub _cache_from_TABLE
+2174-{
+2175-	my( $self, $cachemap, $dataset, $srctable, $order, $logic ) = @_;
+2176-
+2177-	my $cache_table  = $cachemap->get_sql_table_name;
+2178-	my $keyfield = $dataset->get_key_field();
+2179-	my $keyname = $keyfield->get_sql_name();
+2180-	$logic ||= [];
+2181-
+2182-	my $sql;
+2183-	$sql .= "SELECT ".$self->quote_identifier( $srctable, $keyname )." FROM ".$self->quote_identifier( $srctable );
+2184-	if( defined $order )
+2185-	{
+2186-		my $ov_table;
+2187-		if( $dataset->ordered )
+2188-		{
+2189-			$ov_table = $dataset->get_ordervalues_table_name( $self->{session}->get_langid );
+2190-		}
+2191-		else
+2192-		{
+2193-			$ov_table = $dataset->get_sql_table_name();
+2194-		}
+2195-		$sql .= " LEFT JOIN ".$self->quote_identifier($ov_table).$self->sql_AS.$self->quote_identifier( "O" );
+2196-		$sql .= " ON ".$self->quote_identifier( $srctable, $keyname )."=".$self->quote_identifier( "O", $keyname );
+2197-	}
+2198-	if( scalar @$logic )
+2199-	{
+2200-		$sql .= " WHERE ".join(" AND ", @$logic);
+2201-	}
+2202-	if( defined $order )
+2203-	{
+2204-		$sql .= " ORDER BY ";
+
+=== TABLE CACHE ===
+perl_lib/EPrints/Database.pm:2173:sub _cache_from_TABLE
+perl_lib/EPrints/Database.pm-2174-{
+perl_lib/EPrints/Database.pm-2175-	my( $self, $cachemap, $dataset, $srctable, $order, $logic ) = @_;
+perl_lib/EPrints/Database.pm-2176-
+perl_lib/EPrints/Database.pm-2177-	my $cache_table  = $cachemap->get_sql_table_name;
+perl_lib/EPrints/Database.pm-2178-	my $keyfield = $dataset->get_key_field();
+perl_lib/EPrints/Database.pm-2179-	my $keyname = $keyfield->get_sql_name();
+perl_lib/EPrints/Database.pm-2180-	$logic ||= [];
+perl_lib/EPrints/Database.pm-2181-
+perl_lib/EPrints/Database.pm-2182-	my $sql;
+perl_lib/EPrints/Database.pm-2183-	$sql .= "SELECT ".$self->quote_identifier( $srctable, $keyname )." FROM ".$self->quote_identifier( $srctable );
+perl_lib/EPrints/Database.pm-2184-	if( defined $order )
+perl_lib/EPrints/Database.pm-2185-	{
+perl_lib/EPrints/Database.pm-2186-		my $ov_table;
+perl_lib/EPrints/Database.pm-2187-		if( $dataset->ordered )
+perl_lib/EPrints/Database.pm-2188-		{
+perl_lib/EPrints/Database.pm-2189-			$ov_table = $dataset->get_ordervalues_table_name( $self->{session}->get_langid );
+perl_lib/EPrints/Database.pm-2190-		}
+perl_lib/EPrints/Database.pm-2191-		else
+perl_lib/EPrints/Database.pm-2192-		{
+perl_lib/EPrints/Database.pm-2193-			$ov_table = $dataset->get_sql_table_name();
+perl_lib/EPrints/Database.pm-2194-		}
+perl_lib/EPrints/Database.pm-2195-		$sql .= " LEFT JOIN ".$self->quote_identifier($ov_table).$self->sql_AS.$self->quote_identifier( "O" );
+perl_lib/EPrints/Database.pm-2196-		$sql .= " ON ".$self->quote_identifier( $srctable, $keyname )."=".$self->quote_identifier( "O", $keyname );
+perl_lib/EPrints/Database.pm-2197-	}
+perl_lib/EPrints/Database.pm-2198-	if( scalar @$logic )
+perl_lib/EPrints/Database.pm-2199-	{
+perl_lib/EPrints/Database.pm-2200-		$sql .= " WHERE ".join(" AND ", @$logic);
+perl_lib/EPrints/Database.pm-2201-	}
+perl_lib/EPrints/Database.pm-2202-	if( defined $order )
+perl_lib/EPrints/Database.pm-2203-	{
+perl_lib/EPrints/Database.pm-2204-		$sql .= " ORDER BY ";
+perl_lib/EPrints/Database.pm-2205-		my @parts;
+perl_lib/EPrints/Database.pm-2206-		foreach( split( "/", $order ) )
+perl_lib/EPrints/Database.pm-2207-		{
+perl_lib/EPrints/Database.pm-2208-			my $desc = 0;
+perl_lib/EPrints/Database.pm-2209-			if( s/^-// ) { $desc = 1; }
+perl_lib/EPrints/Database.pm-2210-			my $field = EPrints::Utils::field_from_config_string(
+perl_lib/EPrints/Database.pm-2211-					$dataset,
+perl_lib/EPrints/Database.pm-2212-					$_ );
+perl_lib/EPrints/Database.pm-2213-			# if the dataset isn't ordered order by the individual columns of
+perl_lib/EPrints/Database.pm-2214-			# the field
+perl_lib/EPrints/Database.pm-2215-			if( $dataset->ordered )
+perl_lib/EPrints/Database.pm-2216-			{
+perl_lib/EPrints/Database.pm-2217-				push @parts, $self->quote_identifier("O", $field->name);
+perl_lib/EPrints/Database.pm-2218-				$parts[-1] .= " DESC" if $desc;
+perl_lib/EPrints/Database.pm-2219-			}
+perl_lib/EPrints/Database.pm-2220-			else
+perl_lib/EPrints/Database.pm-2221-			{
+perl_lib/EPrints/Database.pm-2222-				foreach my $part ($field->get_sql_names)
+perl_lib/EPrints/Database.pm-2223-				{
+perl_lib/EPrints/Database.pm-2224-					push @parts, $self->quote_identifier("O", $part);
+perl_lib/EPrints/Database.pm-2225-					$parts[-1] .= " DESC" if $desc;
+perl_lib/EPrints/Database.pm-2226-				}
+perl_lib/EPrints/Database.pm-2227-			}
+perl_lib/EPrints/Database.pm-2228-		}
+perl_lib/EPrints/Database.pm-2229-		$sql .= join ', ', @parts;
+perl_lib/EPrints/Database.pm-2230-	}
+perl_lib/EPrints/Database.pm-2231-
+perl_lib/EPrints/Database.pm-2232-	return $self->_cache_from_SELECT( $cachemap, $dataset, $sql );
+perl_lib/EPrints/Database.pm-2233-}
+perl_lib/EPrints/Database.pm-2234-
+perl_lib/EPrints/Database.pm-2235-sub _cache_from_SELECT
+perl_lib/EPrints/Database.pm-2236-{
+perl_lib/EPrints/Database.pm-2237-	my( $self, $cachemap, $dataset, $select_sql ) = @_;
+perl_lib/EPrints/Database.pm-2238-
+
+=== LIST CACHE DISPATCH ===
+327:sub cache
+328-{
+329-	my( $self ) = @_;
+330-
+331-	return if( defined $self->{cache_id} );
+332-
+333-	if( $self->_matches_none && !$self->{keep_cache} )
+334-	
+335-	{
+336-		# not worth caching zero in a temp table!
+337-		return;
+338-	}
+339-
+340-#	if( defined $self->{ids} && scalar @{$self->{ids}} < 2 )
+341-#	{
+342-#		# not worth caching one item either. Can't sort one
+343-#		# item can you?
+344-#		return;
+345-#	}
+346-
+347-	my $db = $self->{session}->get_database;
+348-	if( $self->_matches_all )
+349-	{
+350-		$self->{cache_id} = $db->cache(
+351-			$self->{encoded},
+352-			$self->{dataset},
+353-			"ALL",
+354-			$self->{order} );
+355-		$self->{ids} = undef;
+356-		return;	
+357-	}
+358-
+359-	my $ids = $self->{ids};
+360-	$self->{cache_id} = $db->cache(
+361-		$self->{encoded},
+362-		$self->{dataset},
+363-		"LIST",	
+364-		undef,
+365-		$ids );
+366-
+367-	if( defined $self->{order} )
+368-	{
+369-		my $srctable = $db->cache_table( $self->{cache_id} );
+370-
+371-		my $new_cache_id = $db->cache(
+372-			$self->{encoded},
+373-			$self->{dataset},
+374-			$srctable,
+375-			$self->{order} );
+376-
+377-		# clean up intermediate cache table
+378-		$self->{session}->get_database->drop_cache( $self->{cache_id} );
+379-
+380-		$self->{cache_id} = $new_cache_id;
+381-	}
+382-}
+383-
+384-######################################################################
+385-=pod
+386-
+387-=item $cache_id = $list->get_cache_id
+388-
+389-Returns the ID of the cache table for this list or C<undef> is no
+390-such cache table exists.
+391-
+392-This method should not generally need to be called as caching should
+393-be managed internally.
+394-
+395-=cut
+396-######################################################################
+397-
+398-sub get_cache_id
+399-{
+400-	my( $self ) = @_;
+401-	
+402-	return $self->{cache_id};
+403-}
+404-
+405-
+406-
+407-######################################################################
+408-=begin InternalDoc
+409-
+410-=item $list->dispose
+411-
+412-Cleans up the cache table if appropriate.
+413-
+414-This method should not generally need to be called as caching should
+415-be managed internally.
+416-
+417-=end InternalDoc
+418-
+419-=cut
+420-######################################################################
+421-
+422-sub dispose
+423-{
+424-	my( $self ) = @_;
+425-
+426-	if( defined $self->{cache_id} && !$self->{keep_cache} )
+427-	{
+
+=== APACHE PROCESSES ===
+ 228031       1 www-data /usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf -k start
+ 228051  228031 www-data /usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf -k start
+ 228052  228031 www-data /usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf -k start
+ 232661  228031 www-data /usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf -k start
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK

@@ -1,0 +1,171 @@
+=== EXISTING RECORD CREATION EXAMPLES ===
+tests/23_cache.pl:17:$cachemap = $dataset->create_dataobj( {
+tests/23_cache.pl:29:	$cachemap = $dataset->create_dataobj( {
+tests/23_cache.pl:36:$cachemap = $dataset->create_dataobj( {
+tests/23_cache.pl:57:		my $cachemap = $dataset->create_dataobj( {
+tests/23_cache.pl:98:		my $cachemap = $dataset->create_dataobj( {
+tests/92_api_dataset.pl:51:my $dataobj = $dataset->create_dataobj( { eprint_status => "inbox", title => $TITLE, userid => 1 } );
+tests/94_dataobj.pl:29:my $eprint = $repo->dataset( "eprint" )->create_dataobj( $epdata );
+tests/99_missing_fields.pl:47:	my $eprint = eval { $dataset->create_dataobj( { 
+
+=== EPRINT CREATION API ===
+230:sub create_from_data
+231-{
+232-	my( $class, $session, $data, $dataset ) = @_;
+233-
+234-	my $self = $class->SUPER::create_from_data( $session, $data, $dataset );
+235-	
+236-	return undef unless defined $self;
+237-
+238-	$self->update_triggers();
+239-
+240-	$self->set_value( "fileinfo", $self->fileinfo );
+241-
+242-	# we only need to update the DB and queue changes (if necessary)
+243-	$self->SUPER::commit();
+244-
+245-	return $self;
+246-}
+247-
+248-
+249-######################################################################
+250-=pod
+251-
+252-=back
+253-
+254-=head2 Class Methods
+255-
+256-=cut
+257-######################################################################
+258-
+259-######################################################################
+260-=pod
+261-
+262-=over 4
+263-
+264-=item $fields = EPrints::DataObj::EPrint->get_system_field_info
+265-
+266-Return an array describing the system metadata of the eprint dataset.
+267-
+268-=cut
+269-######################################################################
+270-
+271-sub get_system_field_info
+272-{
+273-	my( $class ) = @_;
+274-
+275-	return ( 
+276-	{ name=>"eprintid", type=>"counter", required=>1, import=>0, can_clone=>0,
+277-		sql_counter=>"eprintid" },
+278-
+279-	{ name=>"rev_number", type=>"int", required=>1, can_clone=>0,
+280-		sql_index=>0, default_value=>0, volatile=>1 },
+281-
+282-	{ name=>"documents", type=>"subobject", datasetid=>'document',
+283-		multiple=>1, text_index=>1, dataobj_fieldname=>'eprintid' },
+284-
+285-	{ name=>"files", type=>"subobject", datasetid=>"file",
+286-		multiple=>1 },
+287-
+288-	{ name=>"eprint_status", type=>"set", required=>1,
+289-		options=>[qw/ inbox buffer archive deletion /] },
+290-
+291-	# UserID is not required, as some bulk importers
+292-	# may not provide this info. maybe bulk importers should
+293-	# set a userid of -1 or something.
+294-
+295-	{ name=>"userid", type=>"itemref", 
+296-		datasetid=>"user", required=>0 },
+297-
+298-	{ name=>"source", type=>"text", required=>0, },
+299-
+300-	{ name=>"dir", type=>"text", required=>0, can_clone=>0,
+
+=== USER CREATION API ===
+582:sub create_from_data
+583-{
+584-	my( $class, $session, $data, $dataset ) = @_;
+585-
+586-	my $new_user = $class->SUPER::create_from_data( $session, $data, $dataset );
+587-
+588-	$new_user->update_triggers();
+589-	
+590-	if( scalar( keys %{$new_user->{changed}} ) > 0 )
+591-	{
+592-		# Remove empty slots in multiple fields
+593-		$new_user->tidy;
+594-
+595-		# Write the data to the database
+596-		$session->get_database->update(
+597-			$new_user->{dataset},
+598-			$new_user->{data},
+599-			$new_user->{changed} );
+600-	}
+601-
+602-	$session->get_database->counter_minimum( "userid", $new_user->get_id );
+603-
+604-	return $new_user;
+605-}
+606-
+607-
+608-######################################################################
+609-=pod
+610-
+611-=back
+612-
+613-=head2 Class Methods
+614-
+615-=cut
+616-######################################################################
+617-
+618-######################################################################
+619-=pod
+620-
+621-=over 4
+622-
+623-=item $fields = EPrints::DataObj::User->get_system_field_info
+624-
+625-Returns an array describing the system metadata of the the user 
+626-dataset.
+627-
+628-=cut
+629-######################################################################
+630-
+631-sub get_system_field_info
+632-{
+633-    my( $class ) = @_;
+634-
+635-    return
+636-    (
+637-        { name=>"userid", type=>"counter", required=>1, import=>0, can_clone=>1,
+638-            sql_counter=>"userid" },
+639-
+640-        { name=>"rev_number", type=>"int", required=>1, can_clone=>0,
+641-            default_value=>1 },
+642-
+
+=== AVAILABLE ADMINISTRATION COMMANDS ===
+epadmin
+generate_abstracts
+generate_apacheconf
+generate_entities
+generate_le_cert
+generate_sitemap
+generate_static
+generate_views
+import
+import_subjects
+indexer
+
+=== EXISTING DATABASE RECORD COUNTS ===
+eprint_count
+0
+user_count
+0
+
+=== INDEXER STATUS ===
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK
+
+=== GIT STATUS ===

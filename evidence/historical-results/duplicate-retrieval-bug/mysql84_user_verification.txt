@@ -1,0 +1,6 @@
+Database: epbench84
+Total users: 1
+User ID: 1
+Username: benchmark01
+User type: user
+PASS: Benchmark user verified

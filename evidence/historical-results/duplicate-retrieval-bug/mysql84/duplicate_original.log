@@ -1,0 +1,107 @@
+# Case: empty
+# Input:    []
+# Expected: []
+# Actual:   []
+ok 1 - empty: object sequence
+ok 2 - empty: object count
+# Case: single
+# Input:    [5]
+# Expected: [5]
+# Actual:   [5]
+ok 3 - single: object sequence
+ok 4 - single: object count
+# Case: unique ascending
+# Input:    [1,2,5]
+# Expected: [1,2,5]
+# Actual:   [1,2,5]
+ok 5 - unique ascending: object sequence
+ok 6 - unique ascending: object count
+# Case: unique shuffled
+# Input:    [5,2,1]
+# Expected: [5,2,1]
+# Actual:   [5,2,1]
+ok 7 - unique shuffled: object sequence
+ok 8 - unique shuffled: object count
+# Case: adjacent duplicates
+# Input:    [5,5]
+# Expected: [5,5]
+# Actual:   [5]
+not ok 9 - adjacent duplicates: object sequence
+#   Failed test 'adjacent duplicates: object sequence'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 42.
+#     Structures begin differing at:
+#          $got->[1] = Does not exist
+#     $expected->[1] = '5'
+not ok 10 - adjacent duplicates: object count
+#   Failed test 'adjacent duplicates: object count'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 48.
+#          got: '1'
+#     expected: '2'
+# Case: separated duplicates
+# Input:    [5,2,5,1]
+# Expected: [5,2,5,1]
+# Actual:   [2,5,1]
+not ok 11 - separated duplicates: object sequence
+#   Failed test 'separated duplicates: object sequence'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 42.
+#     Structures begin differing at:
+#          $got->[0] = '2'
+#     $expected->[0] = '5'
+not ok 12 - separated duplicates: object count
+#   Failed test 'separated duplicates: object count'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 48.
+#          got: '3'
+#     expected: '4'
+# Case: multiple duplicates
+# Input:    [5,2,5,2,5]
+# Expected: [5,2,5,2,5]
+# Actual:   [2,5]
+not ok 13 - multiple duplicates: object sequence
+#   Failed test 'multiple duplicates: object sequence'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 42.
+#     Structures begin differing at:
+#          $got->[0] = '2'
+#     $expected->[0] = '5'
+not ok 14 - multiple duplicates: object count
+#   Failed test 'multiple duplicates: object count'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 48.
+#          got: '2'
+#     expected: '5'
+# Case: all identical
+# Input:    [5,5,5,5]
+# Expected: [5,5,5,5]
+# Actual:   [5]
+not ok 15 - all identical: object sequence
+#   Failed test 'all identical: object sequence'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 42.
+#     Structures begin differing at:
+#          $got->[1] = Does not exist
+#     $expected->[1] = '5'
+not ok 16 - all identical: object count
+#   Failed test 'all identical: object count'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 48.
+#          got: '1'
+#     expected: '4'
+# Case: missing record
+# Input:    [5,999999,2]
+# Expected: [5,2]
+# Actual:   [5,2]
+ok 17 - missing record: object sequence
+ok 18 - missing record: object count
+# Case: duplicates and missing
+# Input:    [5,999999,5,2]
+# Expected: [5,5,2]
+# Actual:   [5,2]
+not ok 19 - duplicates and missing: object sequence
+#   Failed test 'duplicates and missing: object sequence'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 42.
+#     Structures begin differing at:
+#          $got->[1] = '2'
+#     $expected->[1] = '5'
+not ok 20 - duplicates and missing: object count
+#   Failed test 'duplicates and missing: object count'
+#   at /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/mysql84/test_duplicate_retrieval.pl line 48.
+#          got: '2'
+#     expected: '3'
+1..20
+# Looks like you failed 10 tests of 20.

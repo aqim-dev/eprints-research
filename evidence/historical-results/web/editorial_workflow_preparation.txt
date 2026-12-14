@@ -1,0 +1,413 @@
+=== REVIEW SCREEN IMPLEMENTATION ===
+=head1 NAME
+
+EPrints::Plugin::Screen::Review
+
+=cut
+
+
+package EPrints::Plugin::Screen::Review;
+
+use EPrints::Plugin::Screen::Listing;
+
+@ISA = ( 'EPrints::Plugin::Screen::Listing' );
+
+use strict;
+
+sub new
+{
+	my( $class, %params ) = @_;
+
+	my $self = $class->SUPER::new(%params);
+
+	$self->{appears} = [
+		{
+			place => "key_tools",
+			position => 400,
+		}
+	];
+
+	return $self;
+}
+
+sub can_be_viewed
+{
+	my( $self ) = @_;
+
+	return $self->allow( "editorial_review" );
+}
+
+sub properties_from
+{
+	my( $self ) = @_;
+
+	my $processor = $self->{processor};
+	my $repo = $self->{session};
+
+	$processor->{dataset} = $repo->dataset( "buffer" );
+	$processor->{columns_key} = "screen.review.columns";
+
+	$self->SUPER::properties_from;
+}
+
+sub render_title
+{
+	my( $self ) = @_;
+
+	return $self->EPrints::Plugin::Screen::render_title();
+}
+
+sub get_filters
+{
+	my( $self ) = @_;
+
+	return(
+		{ meta_fields => [qw( eprint_status )], value => "buffer", },
+	);
+}
+
+sub perform_search
+{
+	my( $self ) = @_;
+
+	my $repo = $self->{session};
+
+	my $list = $repo->current_user->editable_eprints_list( filters => [
+		$self->get_filters,
+	]);
+	my $filter_list = $self->{processor}->{search}->perform_search;
+
+	return $list->intersect( $filter_list );
+}
+
+sub render_top_bar
+{
+	my( $self ) = @_;
+
+	my $session = $self->{session};
+	my $user = $session->current_user;
+
+	my $has_editperms = $user->is_set( "editperms" );
+	my $editperms_description;
+
+	if( $user->is_set( "editperms" ) )
+	{
+		$editperms_description = $session->html_phrase( 
+			"cgi/users/buffer:buffer_scope",
+			scope=>$user->render_value( "editperms" ) );
+	}
+
+	return $self->{session}->template_phrase( "view:EPrints/Plugin/Screen/Review:render_top_bar", { item => {
+		has_editperms => $has_editperms,
+		editperms_description => $editperms_description,
+		intro_title => $session->html_phrase( "Plugin/Screen/Review:help_title" ),
+		intro_content => $session->html_phrase( "Plugin/Screen/Review:help" ),
+	} } );
+}
+
+sub render_dataobj_actions
+{
+	my( $self, $dataobj ) = @_;
+
+	my $datasetid = $self->{processor}->{dataset}->id;
+
+	local $self->{processor}->{eprint} = $dataobj; # legacy
+
+	return $self->render_action_list_icons( "eprint_review_actions", {
+			eprintid => $dataobj->id,
+		} );
+}
+
+1;
+
+=head1 COPYRIGHT AND LICENSE
+
+=begin COPYRIGHT_AND_LICENSE
+
+Copyright University of Southampton under the GNU Lesser General Public License. See README at https://github.com/eprints/eprints3.5 for further information.
+
+EPrints 3.5 is supplied by EPrints Services.
+
+=end COPYRIGHT_AND_LICENSE
+
+=== REVIEW PERMISSIONS ===
+perl_lib/EPrints/Plugin/Convert/Thumbnails.pm:35:Conversion of images, videos and audio into preview/thumbnail versions.
+perl_lib/EPrints/Plugin/Screen/Admin/TemplateTest.pm:104:				'id' => 'Screen::Review'
+perl_lib/EPrints/Plugin/Screen/Admin/TemplateTest.pm:208:	my $review_plugin = $session->plugin( "Screen::Review" );
+perl_lib/EPrints/Plugin/Screen/Review.pm:3:EPrints::Plugin::Screen::Review
+perl_lib/EPrints/Plugin/Screen/Review.pm:8:package EPrints::Plugin::Screen::Review;
+
+=== EDITOR ROLE CONFIGURATION ===
+
+=== CURRENT BENCHMARK USER ===
+userid	username	usertype
+1	benchmark01	user
+
+=== PUBLICATION STATUS COUNTS ===
+eprint_status	records
+archive	8
+buffer	1
+inbox	1
+
+=== TOOLBOX COMMAND OPTIONS ===
+
+=over 8
+
+=item B<--help>
+
+Print a brief help message and exit.
+
+=item B<--man>
+
+Print the full manual page and then exit.
+
+=item B<--quiet>
+
+Be vewwy vewwy quiet. This option will suppress all output unless an error occurs.
+
+=item B<--verbose>
+
+Explain in detail what is going on.
+May be repeated for greater effect.
+
+Shows why a plugin is disabled.
+
+=item B<--version>
+
+Output version information and exit.
+
+=back   
+
+
+
+=cut
+
+
+use Getopt::Long;
+use Pod::Usage;
+use strict;
+
+use EPrints;
+use EPrints::Toolbox;
+
+my $version = 0;
+my $verbose = 0;
+my $quiet = 0;
+my $help = 0;
+my $man = 0;
+
+my $eprintid = undef;
+my $docid = undef;
+my $filename = undef;
+my $field = undef;
+my $cuserid = undef;
+my $format = undef;
+
+Getopt::Long::Configure("permute");
+
+GetOptions( 
+	'help|?' => \$help,
+	'man' => \$man,
+	'version' => \$version,
+	'verbose+' => \$verbose,
+	'silent' => \$quiet,
+	'quiet' => \$quiet,
+
+	'eprint=i' => \$eprintid,
+	'document=i' => \$docid,
+	'filename=s' => \$filename,
+	'field=s' => \$field,
+	'cuser=s' => \$cuserid,
+	'format=s' => \$format,
+) || pod2usage( 2 );
+EPrints::Utils::cmd_version( "export_xml" ) if $version;
+pod2usage( 1 ) if $help;
+pod2usage( -exitstatus => 0, -verbose => 2 ) if $man;
+pod2usage( 2 ) if( scalar @ARGV < 2 );
+
+my $noise = 1;
+$noise = 0 if( $quiet );
+$noise = 1+$verbose if( $verbose );
+
+# Set STDOUT to auto flush (without needing a \n)
+$|=1;
+
+my $repoid = shift @ARGV;
+my $cmd = shift @ARGV;
+
+my $session = new EPrints::Session( 1, $repoid, $noise );
+if( !defined $session )
+{
+	print STDERR "Failed to load repository: $repoid\n";
+	exit 1;
+}
+
+$session->get_repository->{config}->{enable_web_imports} = 1;
+$session->get_repository->{config}->{enable_file_imports} = 1;
+
+my %opts = ();
+
+if( defined $cuserid )
+{
+	$session->{current_user} = EPrints::DataObj::User->new( $session, $cuserid );
+	if( !$session->{current_user} )
+	{
+		toolbox_fail( "Could not find user $cuserid" );
+	}
+}
+
+$opts{format} = $format;
+
+$opts{filename} = $filename;
+
+$opts{field} = $field;
+
+if( defined $eprintid )
+{
+	$opts{eprint} = EPrints::DataObj::EPrint->new( $session, $eprintid );
+	if( !defined $opts{eprint} )
+	{
+		toolbox_fail( "Could not find eprint $eprintid" );
+	}
+}
+
+if( defined $docid )
+{
+	$opts{document} = EPrints::DataObj::Document->new( $session, $docid );
+	if( !defined $opts{document} )
+	{
+		toolbox_fail( "Could not find document $docid" );
+	}
+}
+
+$opts{session} = $session;
+
+my $fn_name = "EPrints::Toolbox::tool_".$cmd;
+
+my( $rc, $output ) = eval "$fn_name( \%opts )";
+if( $@ )
+{
+	toolbox_fail( "Command '$cmd' failed.", [$@] );
+}
+if( $rc ) 
+{
+	toolbox_fail( "Command Failed", $output );
+}
+
+print $output;
+
+$session->terminate();
+exit;
+
+sub toolbox_fail
+{
+	my( $msg, $problems ) = @_;
+
+	print STDERR "ERROR: $msg\n";
+	if( defined $problems )
+	{
+		foreach my $problem ( @{$problems} )
+		{
+			print STDERR "* $problem\n";
+		}
+	}
+	exit 1;
+}
+
+
+=head1 COPYRIGHT AND LICENSE
+
+=== TOOLBOX XML SEARCH SYNTAX ===
+sub xml_to_conditions
+{
+	my( $session, $dataset, $xml ) = @_;
+
+	unless( EPrints::XML::is_dom( $xml, "Element" ) )
+	{
+		return( undef, "Non element passed to xml_to_conditions" );
+	}
+
+	my $tagname = $xml->nodeName();
+
+	if( $tagname eq "and" || $tagname eq "or" )
+	{
+		my @r = ();
+		foreach my $kid ( $xml->getChildNodes )
+		{
+			next unless( EPrints::XML::is_dom( $kid, "Element" ) );
+			my( $result, $error ) = xml_to_conditions( $session, $dataset, $kid );
+			if( !defined $result ) { return( undef, $error ); }
+			push @r, $result;
+		}
+	
+		return EPrints::Search::Condition->new( "\U$tagname", @r );
+	}
+
+
+	if( $tagname eq "false" )
+	{
+		return EPrints::Search::Condition->new( 'FALSE' );
+	}
+
+	if( $tagname eq "true" )
+	{
+		return EPrints::Search::Condition->new( 'TRUE' );
+	}
+
+	if( $tagname eq "field" )
+	{
+		my $name = $xml->getAttribute( "name" );
+		if( !defined $name )
+		{
+			return( undef, "missing a name attribute on a field tag" );
+		}
+
+		my $match = $xml->getAttribute( "match" );
+		if( defined $match && $match !~ m/^IN|EQ|EX|$/ )
+		{
+			return( undef, "match set to $match. Can only be IN EQ or EX" );
+		}
+
+		my $merge = $xml->getAttribute( "merge" );
+		if( defined $merge && $merge !~ m/^ANY|ALL|$/ )
+		{
+			return( undef, "merge set to $merge. Can only be ANY or ALL." );
+		}
+
+		my $field = EPrints::Utils::field_from_config_string( $dataset, $name );
+		if( !defined $field )
+		{
+			return( undef, "can't find field '$name'" );
+		}
+
+		my $value = EPrints::XML::to_string( EPrints::XML::contents_of( $xml ) );
+
+		my $con = $field->get_search_conditions(
+				$session,
+				$dataset,
+				$value,
+				$match,
+				$merge );
+		return( $con );	
+	}
+
+	return( undef, "Unknown search condition tag: $tagname" );
+}
+
+1;
+
+=head1 COPYRIGHT AND LICENSE
+
+=begin COPYRIGHT_AND_LICENSE
+
+Copyright University of Southampton under the GNU Lesser General Public License. See README at https://github.com/eprints/eprints3.5 for further information.
+
+EPrints 3.5 is supplied by EPrints Services.
+
+=end COPYRIGHT_AND_LICENSE
+
+=== INSTRUMENTATION INTEGRITY ===
+Database.pm: PASS
+mysql.pm: PASS
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

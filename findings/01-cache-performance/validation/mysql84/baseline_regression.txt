@@ -1,0 +1,5 @@
+/workspaces/eprints3.5/tests/23_cache.pl .. ok
+/workspaces/eprints3.5/tests/25_mysql.pl .. ok
+All tests successful.
+Files=2, Tests=27, 16 wallclock secs ( 0.01 usr  0.01 sys +  2.17 cusr  0.41 csys =  2.60 CPU)
+Result: PASS

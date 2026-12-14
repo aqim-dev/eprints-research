@@ -1,0 +1,32 @@
+REPRODUCIBILITY VERIFICATION
+December 2026
+UNIKAN — University of Tetova
+
+Method:
+The organized performance research package was copied
+into an independent temporary directory.
+
+Existing generated graphs, summary CSV files and the
+benchmark report were removed from the temporary copy.
+
+All outputs were regenerated using the packaged data.
+
+Results:
+PASS - 440 performance measurements validated.
+PASS - 150 profiling measurements processed.
+PASS - performance_summary.csv byte-for-byte identical.
+PASS - resource_summary.csv byte-for-byte identical.
+PASS - BENCHMARK.md byte-for-byte identical.
+PASS - Six PNG graphs regenerated.
+PASS - Six SVG graphs regenerated.
+PASS - No hardcoded workspace paths in generation scripts.
+
+No additional database benchmarks were executed.
+
+Limitations:
+Graph generation was verified, but binary graph
+identity was not explicitly tested.
+The original database experiments were not independently
+repeated in a newly provisioned environment.
+
+Overall result: PASS

@@ -1,0 +1,116 @@
+=== AVAILABLE MEMORY ===
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       3.0Gi       329Mi        66Mi       4.8Gi       4.7Gi
+Swap:             0B          0B          0B
+
+=== AVAILABLE STORAGE ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop4       32G   15G   16G  49% /workspaces
+/dev/sdc1        44G  3.0G   39G   8% /tmp
+
+=== CPU RESOURCES ===
+2
+ 23:14:16 up  6:33,  0 user,  load average: 1.02, 0.66, 0.44
+
+=== DATABASE PROCESSES ===
+   2535 root      0.0  0.0  1956 mariadbd-safe
+   2662 mysql     1.2  2.5 204112 mariadbd
+  22076 999       3.9  7.3 596040 mysqld
+
+=== MYSQL CONTAINER ===
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT   MEM %     NET I/O         BLOCK I/O        PIDS
+d0f26fd7aab6   eprints-mysql84   0.28%     597.7MiB / 2GiB     29.18%    519MB / 451MB   276MB / 37.6GB   36
+
+=== REPOSITORY STORAGE ===
+1.2M	archives/epbench
+440K	archives/epbench84
+
+=== MARIADB DATASET ===
+eprint_status	records
+archive	8
+buffer	1
+inbox	1
+
+=== EXISTING GENERATOR ===
+use strict;
+use warnings;
+use EPrints;
+
+$| = 1;
+
+my $ep = EPrints->new();
+my $repo = $ep->repository("epbench")
+    or die "Cannot open benchmark repository";
+
+die "Incorrect repository"
+    unless $repo->id eq "epbench";
+
+my $users = $repo->dataset("user");
+my $dataset = $repo->dataset("eprint");
+
+my $user = $users->dataobj(1)
+    or die "Benchmark user not found";
+
+die "Incorrect benchmark user"
+    unless $user->value("username") eq "benchmark01";
+
+for my $i (1..10)
+{
+    my $title = sprintf(
+        "Benchmark Research Publication %05d", $i
+    );
+
+    my $record = $dataset->create_dataobj({
+        eprint_status => "inbox",
+        userid        => 1,
+        type          => "article",
+        title         => $title,
+        abstract      => "Synthetic research publication for EPrints performance benchmarking.",
+        creators      => [
+            {
+                name => {
+                    family => "Benchmark",
+                    given  => "Researcher"
+                }
+            }
+        ],
+        date          => 2000 + ($i % 27),
+        publication   => "Synthetic Research Journal",
+    });
+
+    die "Creation failed for record $i"
+        unless defined $record;
+
+    if ($i <= 8)
+    {
+        $record->move_to_buffer()
+            or die "Buffer transition failed";
+
+        $record->move_to_archive()
+            or die "Archive transition failed";
+    }
+    elsif ($i == 10)
+    {
+        $record->move_to_buffer()
+            or die "Buffer transition failed";
+    }
+
+    print join(",",
+        $i,
+        $record->id,
+        $record->value("eprint_status"),
+        $record->value("title")
+    ), "\n";
+}
+
+print "PASS: 10 pilot publications created\n";
+
+=== SOURCE INTEGRITY ===
+PASS: Source integrity verified
+
+=== GIT STATUS ===
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm
+
+=== CURRENT COMMIT ===
+06c396f5 Optimize MySQL LIST cache population with batched inserts

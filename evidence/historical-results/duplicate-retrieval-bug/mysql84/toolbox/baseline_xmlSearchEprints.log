@@ -1,0 +1,15 @@
+Use of uninitialized value $order in string eq at /workspaces/eprints3.5/perl_lib/EPrints/Toolbox.pm line 319, <STDIN> line 1.
+Reference found where even-sized list expected at /workspaces/eprints3.5/perl_lib/EPrints/Search/Condition.pm line 561, <STDIN> line 1.
+
+------------------------------------------------------------------
+----------- EPrints System Error 2026-12-14T23:13:36Z ------------
+------------------------------------------------------------------
+Requires session argument
+------------------------------------------------------------------
+EPrints System Error inducing stack dump
+ at /workspaces/eprints3.5/bin/../perl_lib/EPrints.pm line 214, <STDIN> line 1.
+	EPrints::abort() called at /workspaces/eprints3.5/perl_lib/EPrints/Search/Condition.pm line 564
+	EPrints::Search::Condition::process(EPrints::Search::Condition::True=HASH(0x6510d1d252b8), EPrints::Repository=HASH(0x6510ccce57b8)) called at /workspaces/eprints3.5/perl_lib/EPrints/Toolbox.pm line 344
+	EPrints::Toolbox::_aux_tool_searchEprint("format", undef, "session", EPrints::Repository=HASH(0x6510ccce57b8), "filename", undef, "field", undef) called at /workspaces/eprints3.5/perl_lib/EPrints/Toolbox.pm line 364
+	EPrints::Toolbox::tool_xmlSearchEprints("format", undef, "session", EPrints::Repository=HASH(0x6510ccce57b8), "field", undef, "filename", undef) called at (eval 496) line 1
+	eval 'EPrints::Toolbox::tool_xmlSearchEprints( %opts )' called at bin/toolbox line 194

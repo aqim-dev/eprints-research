@@ -1,0 +1,50 @@
+=== CUSTOM CA DIRECTORY ===
+drwxr-xrw-+ 2 codespace codespace 4096 Dec 14 17:23 /tmp/eprints-mysql84-custom-tls
+
+=== CA PATH PERMISSIONS ===
+f: /tmp/eprints-mysql84-custom-tls/ca.pem
+drwxr-xr-x root      root      /
+drwxr-xrwt root      root      tmp
+drwxr-xrw- codespace codespace eprints-mysql84-custom-tls
+-rw-r--rw- codespace codespace ca.pem
+
+=== CA FILE PERMISSIONS ===
+-rw-r--rw- 1 codespace codespace 1509 Dec 14 17:23 /tmp/eprints-mysql84-custom-tls/ca.pem
+
+=== CODESPACE READ ACCESS ===
+PASS: codespace can read CA
+
+=== WWW-DATA READ ACCESS ===
+FAIL: www-data cannot read CA
+
+=== EXISTING ACCESS CONTROL LISTS ===
+# file: /tmp/eprints-mysql84-custom-tls
+# owner: codespace
+# group: codespace
+user::rwx
+group::r-x
+other::rw-
+default:user::rwx
+default:group::r-x
+default:other::rw-
+
+# file: /tmp/eprints-mysql84-custom-tls/ca.pem
+# owner: codespace
+# group: codespace
+user::rw-
+group::r--
+other::rw-
+
+
+=== CERTIFICATE VALIDITY ===
+subject=CN=UNIKAN Benchmark CA
+issuer=CN=UNIKAN Benchmark CA
+notBefore=Dec 14 17:23:34 2026 GMT
+notAfter=Dec 14 17:23:34 2027 GMT
+sha256 Fingerprint=2F:55:50:EE:CC:76:4D:DE:EE:77:60:D3:62:05:6F:8D:76:DD:C5:5D:E6:52:D2:16:77:90:E5:6C:28:17:B7:A5
+
+=== WWW-DATA CERTIFICATE VALIDATION ===
+Could not open file or uri for loading certificate from /tmp/eprints-mysql84-custom-tls/ca.pem
+40B7CB09E67B0000:error:16000069:STORE routines:ossl_store_get0_loader_int:unregistered scheme:../crypto/store/store_register.c:237:scheme=file
+40B7CB09E67B0000:error:8000000D:system library:file_open:Permission denied:../providers/implementations/storemgmt/file_store.c:267:calling stat(/tmp/eprints-mysql84-custom-tls/ca.pem)
+Unable to load certificate

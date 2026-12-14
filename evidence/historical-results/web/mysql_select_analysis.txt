@@ -1,0 +1,404 @@
+=== MYSQL SELECT IMPLEMENTATION ===
+455:sub _cache_from_SELECT
+456-{
+457-	my( $self, $cachemap, $dataset, $select_sql ) = @_;
+458-
+459-	my $cache_table  = $cachemap->get_sql_table_name;
+460-	my $Q_pos = $self->quote_identifier( "pos" );
+461-	my $key_field = $dataset->get_key_field();
+462-	my $Q_keyname = $self->quote_identifier($key_field->get_sql_name);
+463-
+464-	$self->do("SET \@i=0");
+465-
+466-	my $sql = "";
+467-	$sql .= "INSERT INTO ".$self->quote_identifier( $cache_table );
+468-	$sql .= "($Q_pos, $Q_keyname)";
+469-	$sql .= " SELECT \@i:=\@i+1, $Q_keyname";
+470-	# MariaDB does not order sub-queries unless limited. Using limit of 2^31-1 in case any system is using a signed 32-bit integer.
+471-	my $limit = " LIMIT 2147483647";
+472-        $limit = "" if $select_sql =~ /LIMIT/;
+473-        $sql .= " FROM ($select_sql$limit) ".$self->quote_identifier( "S" );
+474-
+475-	$self->do( $sql );
+476-}
+477-
+478-
+479-######################################################################
+480-=pod
+481-
+482-=item $charset = $db->get_default_charset
+483-
+484-Return the character set to use.  Configured by C<$c-E<gt>{dbcharset}> or
+485-C<uff8> if undefined.
+486-
+487-=cut
+488-######################################################################
+489-
+490-sub get_default_charset 
+491-{  
+492-	my( $self ) = @_;
+493-	
+494-	if ( $self->{session}->config( "dbcharset" ) )
+495-	{
+496-		return $self->{session}->config( "dbcharset" );	
+497-	}
+498-	return 'utf8';
+499-}
+500-
+501-
+502-######################################################################
+503-=pod
+504-
+505-=item $collation = $db->get_default_collation( $lang )
+506-
+507-Return the collation to use for language C<$lang>. C<utf8_bin> or 
+508-C<utf8mb4_bin> depending on C<$c-E<gt>{dbcharset}>.
+509-
+510-=cut
+511-######################################################################
+512-
+513-sub get_default_collation
+514-{
+515-	my( $self, $langid ) = @_;
+516-
+517-	if ( $self->{session}->config( "dbcharset" ) )
+518-        {
+519-                return $self->{session}->config( "dbcharset" ) . "_bin";
+520-        }
+521-
+522-	return "utf8_bin";
+523-}
+524-
+525-######################################################################
+526-=pod
+527-
+528-=item $collation = $db->get_default_ci_collation( $lang )
+529-
+530-Return the case-insensitive collation to use for language C<$lang>. 
+531-C<utf8_general_ci> or C<utf8mb4_general_ci> depending on
+532-C<$c-E<gt>{dbcharset}>.
+533-
+534-=cut
+535-######################################################################
+536-
+537-sub get_default_ci_collation
+538-{
+539-        my( $self, $langid ) = @_;
+540-
+541-        if ( $self->{session}->config( "dbcharset" ) )
+542-        {
+543-                return $self->{session}->config( "dbcharset" ) . "_general_ci";
+544-        }
+545-
+546-        return "utf8_general_ci";
+547-}
+548-
+549-######################################################################
+550-=pod
+551-
+552-=item @columns = $db->get_primary_key( $table )
+553-
+554-Returns a list of column names that comprise the primary key for
+555-named named C<$table>.
+
+=== GENERIC SELECT IMPLEMENTATION ===
+2241:sub _cache_from_SELECT
+2242-{
+2243-	my( $self, $cachemap, $dataset, $select_sql ) = @_;
+2244-
+2245-    print STDERR "[EP_CACHE_TRACE] SELECT pid=$$ time=".time()."\n";
+2246-
+2247-
+2248-	my $cache_table  = $cachemap->get_sql_table_name;
+2249-	my $Q_pos = $self->quote_identifier( "pos" );
+2250-	my $key_field = $dataset->get_key_field();
+2251-	my $Q_keyname = $self->quote_identifier($key_field->get_sql_name);
+2252-
+2253-	my $sql = "";
+2254-	$sql .= "INSERT INTO ".$self->quote_identifier( $cache_table );
+2255-	$sql .= "($Q_pos, $Q_keyname)";
+2256-	# ROWNUM is one-indexed
+2257-	$sql .= " SELECT ROWNUM, $Q_keyname";
+2258-	$sql .= " FROM ($select_sql) ".$self->quote_identifier( "S" );
+2259-
+2260-	$self->do( $sql );
+2261-}
+2262-
+2263-
+2264-######################################################################
+2265-=pod
+2266-
+2267-=item $cachemap = $db->get_cachemap( $id )
+2268-
+2269-Return the cachemap with $<id>.
+2270-
+2271-=cut
+2272-######################################################################
+2273-
+2274-sub get_cachemap
+2275-{
+2276-	my( $self, $id ) = @_;
+2277-
+2278-	( my $uuid ) = $id =~ m/^urn:uuid:(.*)/; # Remove EPrints' UUID formatting if set.
+2279-
+2280-	# If ID looks like a UUID
+2281-	if ( $uuid && APR::UUID->parse( $uuid )->format eq $uuid )
+2282-	{
+2283-		my $res = $self->{session}->get_repository->get_dataset( "cachemap" )->search( filters => [ { meta_fields => [ "uuid" ], value => $id }, ] );
+2284-		if ( $res->count > 0 )
+2285-		{
+2286-			return $res->item( 0 );
+
+=== SEARCH CONDITION EXECUTION ===
+#print STDERR $self->describe;
+#print STDERR "\nsql=$sql\n\n";
+
+	return $sql;
+}
+
+# return a reference to an array of ID's
+# or ["ALL"] to represent the entire set.
+
+######################################################################
+=pod
+
+=item $ids = $scond->process( $session, [$indent], [$filter] );
+
+Return a reference to an array containing the ID's of items in
+the database which match this condition.
+
+If the search condition matches the whole dataset then it returns
+["ALL"] rather than a huge list of ID's.
+
+$indent is only used for debugging code. 
+
+$filter is only used in ops of type "grep". It is a reference to
+an array of ids of items to be greped, so that the grep does not
+need to be applied to all values in the database.
+
+=cut
+######################################################################
+
+sub process
+{
+	my( $self, %opts ) = @_;
+
+	my $session = $opts{session};
+	EPrints::abort "Requires session argument" if !defined $session;
+
+	my $db = $opts{session}->get_database;
+
+	my $dataset = $opts{dataset};
+	EPrints::abort "Requires dataset argument" if !defined $dataset;
+
+	my $cachemap = delete $opts{cachemap};
+	my $limit = delete $opts{limit};
+	my $offset = delete $opts{offset};
+
+	my $sql = $self->sql( %opts );
+
+	if( defined $cachemap )
+	{
+		my $key_field = $dataset->get_key_field;
+		my $cache_table = $cachemap->get_sql_table_name;
+
+#print STDERR "EXECUTING: $sql\n";
+		$db->_cache_from_SELECT( $cachemap, $dataset, $sql );
+
+		$sql = "SELECT ".$db->quote_identifier( $key_field->get_sql_name )." FROM ".$db->quote_identifier($cache_table)." ORDER BY ".$db->quote_identifier("pos");
+	}
+
+#print STDERR "EXECUTING: $sql\n";
+	my $sth = $db->prepare_select( $sql, limit => $limit, offset => $offset );
+	$db->execute($sth, $sql);
+
+	my @results;
+
+	while(my $row = $sth->fetch)
+	{
+		push @results, $row->[0];
+	}
+
+	return \@results;
+}
+
+sub _split_order_by
+{
+	my( $self, $session, $dataset, $order ) = @_;
+
+	return () unless defined $order;
+
+	my $db = $session->get_database;
+
+	my @orders;
+
+	foreach my $fieldname ( split( "/", $order ) )
+	{
+		my $desc = 0;
+		if( $fieldname =~ s/^-// ) { $desc = 1; }
+		my $field = EPrints::Utils::field_from_config_string( $dataset, $fieldname );
+		if( $dataset->ordered )
+		{
+			push @orders, [
+					$field->get_name,
+					$desc ? "DESC" : "ASC"
+				];
+		}
+		else
+		{
+			push @orders, map {
+					[ $_, $desc ? "DESC" : "ASC" ]
+				} $field->get_sql_names;
+		}
+	}
+
+	return @orders;
+}
+
+=item $ids_map = $scond->process_distinctby( fields => [$field1, $field2, ... ], %opts )
+
+=== DATABASE CACHE DISPATCH ===
+sub cache
+{
+	my( $self , $code , $dataset , $srctable , $order, $list ) = @_;
+
+	# nb. all caches are now oneshot.
+	my $userid = undef;
+	my $user = $self->{session}->current_user;
+	if( defined $user )
+	{
+		$userid = $user->get_id;
+	}
+
+	my $ds = $self->{session}->get_repository->get_dataset( "cachemap" );
+	my $cachemap = $ds->create_object( $self->{session}, {
+		lastused => time(),
+		userid => $userid,
+		searchexp => $code,
+		oneshot => "TRUE",
+	});
+	$cachemap->create_sql_table( $dataset );
+
+	if( $srctable eq "NONE" )
+	{
+		# Leave the table empty
+	}
+	elsif( $srctable eq "ALL" )
+	{
+		my $logic = [];
+		$srctable = $dataset->get_sql_table_name;
+		if( $dataset->get_dataset_id_field )
+		{
+			push @$logic, $self->quote_identifier( $dataset->get_dataset_id_field ) . "=" . $self->quote_value( $dataset->id );
+		}
+		$self->_cache_from_TABLE($cachemap, $dataset, $srctable, $order, $list, $logic );
+	}
+	elsif( $srctable eq "LIST" )
+	{
+		$self->_cache_from_LIST($cachemap, @_[2..$#_]);
+	}
+	else
+	{
+		$self->_cache_from_TABLE($cachemap, @_[2..$#_]);
+	}
+
+	return $cachemap->get_uuid;
+}
+
+
+######################################################################
+=pod
+
+=item $tablename = $db->cache_table( $id )
+
+Return the name of the SQL table used to store the cache with C<$id>.
+
+=cut
+######################################################################
+
+=== MYSQL DATABASE INHERITANCE ===
+62:@ISA = qw( EPrints::Database );
+
+=== ORIGINAL MYSQL SELECT IMPLEMENTATION ===
+455:sub _cache_from_SELECT
+456-{
+457-	my( $self, $cachemap, $dataset, $select_sql ) = @_;
+458-
+459-	my $cache_table  = $cachemap->get_sql_table_name;
+460-	my $Q_pos = $self->quote_identifier( "pos" );
+461-	my $key_field = $dataset->get_key_field();
+462-	my $Q_keyname = $self->quote_identifier($key_field->get_sql_name);
+463-
+464-	$self->do("SET \@i=0");
+465-
+466-	my $sql = "";
+467-	$sql .= "INSERT INTO ".$self->quote_identifier( $cache_table );
+468-	$sql .= "($Q_pos, $Q_keyname)";
+469-	$sql .= " SELECT \@i:=\@i+1, $Q_keyname";
+470-	# MariaDB does not order sub-queries unless limited. Using limit of 2^31-1 in case any system is using a signed 32-bit integer.
+471-	my $limit = " LIMIT 2147483647";
+472-        $limit = "" if $select_sql =~ /LIMIT/;
+473-        $sql .= " FROM ($select_sql$limit) ".$self->quote_identifier( "S" );
+474-
+475-	$self->do( $sql );
+476-}
+477-
+478-
+479-######################################################################
+480-=pod
+481-
+482-=item $charset = $db->get_default_charset
+483-
+484-Return the character set to use.  Configured by C<$c-E<gt>{dbcharset}> or
+485-C<uff8> if undefined.
+486-
+487-=cut
+488-######################################################################
+489-
+490-sub get_default_charset 
+491-{  
+492-	my( $self ) = @_;
+493-	
+494-	if ( $self->{session}->config( "dbcharset" ) )
+495-	{
+496-		return $self->{session}->config( "dbcharset" );	
+497-	}
+498-	return 'utf8';
+499-}
+500-
+501-
+502-######################################################################
+503-=pod
+504-
+505-=item $collation = $db->get_default_collation( $lang )
+506-
+507-Return the collation to use for language C<$lang>. C<utf8_bin> or 
+508-C<utf8mb4_bin> depending on C<$c-E<gt>{dbcharset}>.
+509-
+510-=cut
+511-######################################################################
+512-
+513-sub get_default_collation
+514-{
+515-	my( $self, $langid ) = @_;
+516-
+517-	if ( $self->{session}->config( "dbcharset" ) )
+518-        {
+519-                return $self->{session}->config( "dbcharset" ) . "_bin";
+520-        }
+521-
+522-	return "utf8_bin";
+523-}
+524-
+525-######################################################################
+526-=pod
+527-
+528-=item $collation = $db->get_default_ci_collation( $lang )
+529-
+530-Return the case-insensitive collation to use for language C<$lang>. 
+
+=== INSTRUMENTATION INTEGRITY ===
+Database.pm: PASS
+mysql.pm: PASS
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

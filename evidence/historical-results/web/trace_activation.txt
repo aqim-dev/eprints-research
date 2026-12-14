@@ -1,0 +1,29 @@
+=== PRECONDITIONS ===
+perl_lib/EPrints/Database.pm: OK
+perl_lib/EPrints/Database/mysql.pm: OK
+
+=== STOP ISOLATED APACHE ===
+
+=== ACTIVATE INSTRUMENTATION ===
+
+=== APACHE CONFIGURATION TEST ===
+Syntax OK
+
+=== START INSTRUMENTED APACHE ===
+
+=== HTTP SMOKE TEST ===
+HTTP: 200
+
+=== APACHE PROCESSES ===
+ 239094       1 www-data /usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf -k start
+ 239108  239094 www-data /usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf -k start
+ 239109  239094 www-data /usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf -k start
+
+=== EXPECTED TEMPORARY SOURCE CHANGES ===
+ perl_lib/EPrints/Database.pm       | 9 +++++++++
+ perl_lib/EPrints/Database/mysql.pm | 3 +++
+ 2 files changed, 12 insertions(+)
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm
+
+PASS: Runtime instrumentation activated

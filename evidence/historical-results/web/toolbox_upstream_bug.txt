@@ -1,0 +1,362 @@
+=== BASELINE TOOLBOX IMPLEMENTATION ===
+		
+	return( 0, $document->get_id."\n" );
+}
+
+
+sub _aux_tool_searchEprint
+{
+	my( %opts ) = @_;
+
+	my @problems = ensure( \%opts, 'session' );
+	return( 1, \@problems ) if( @problems );
+
+	my $data = get_data( %opts );
+	my $xml = EPrints::XML::parse_xml_string( $data );
+	if( !defined $xml ) { return( 1, [ "Failed to parse XML" ] ); }
+
+	my @kids = $xml->documentElement->getChildNodes;
+
+	my $order = $xml->documentElement->getAttribute( "order" );
+	$order = undef if $order eq "";
+
+	my $condition_top = undef;
+	foreach my $kid ( @kids )
+	{
+		next unless( EPrints::XML::is_dom( $kid, "Element" ) );
+		my $nodename = $kid->nodeName();
+		if( defined $condition_top )
+		{
+			return( 1, [ "Second search element: $nodename in <search> (there can be only one)" ] );
+		}
+		$condition_top = $kid;
+	}
+
+	if( !defined $condition_top )
+	{
+		return( 1, [ "No nodes found inside <search> (there must be only one)" ] );	
+	}
+	my $dataset = $opts{session}->get_repository->get_dataset( 'eprint' ); 
+	my( $conditions, $error ) = xml_to_conditions( $opts{session}, $dataset, $condition_top );
+	if( defined $error )
+	{
+		return( 1, [ $error ] );
+	}
+
+	return( 0, $conditions->process( $opts{session} ), $order );
+}
+	
+
+sub tool_idSearchEprints
+{
+	my( %opts ) = @_;
+
+	my( $rc, $value, $order ) = _aux_tool_searchEprint( %opts );
+
+	if( $rc ) { return( $rc, $value ); }
+
+	return( 0, join( "\n", @{$value} )."\n" );
+}
+
+
+sub tool_xmlSearchEprints
+{
+	my( %opts ) = @_;
+
+	my( $rc, $value, $order ) = _aux_tool_searchEprint( %opts );
+
+	if( $rc ) { return( $rc, $value ); }
+
+	my $dataset = $opts{session}->get_repository->get_dataset( 'eprint' ); 
+	my $list = EPrints::List->new( 
+		session => $opts{session},
+		dataset => $dataset,
+		ids => $value,
+		keep_cache=>1,
+		order => $order );
+
+	my $plugin = $opts{session}->plugin( "Export::XML" );
+
+	return( 0, $plugin->output_list( list=>$list ) );
+}
+
+
+=== CURRENT SEARCH API ===
+=pod
+
+=item $ids = $scond->process( $session, [$indent], [$filter] );
+
+Return a reference to an array containing the ID's of items in
+the database which match this condition.
+
+If the search condition matches the whole dataset then it returns
+["ALL"] rather than a huge list of ID's.
+
+$indent is only used for debugging code. 
+
+$filter is only used in ops of type "grep". It is a reference to
+an array of ids of items to be greped, so that the grep does not
+need to be applied to all values in the database.
+
+=cut
+######################################################################
+
+sub process
+{
+	my( $self, %opts ) = @_;
+
+	my $session = $opts{session};
+	EPrints::abort "Requires session argument" if !defined $session;
+
+	my $db = $opts{session}->get_database;
+
+	my $dataset = $opts{dataset};
+	EPrints::abort "Requires dataset argument" if !defined $dataset;
+
+	my $cachemap = delete $opts{cachemap};
+	my $limit = delete $opts{limit};
+	my $offset = delete $opts{offset};
+
+	my $sql = $self->sql( %opts );
+
+	if( defined $cachemap )
+	{
+		my $key_field = $dataset->get_key_field;
+		my $cache_table = $cachemap->get_sql_table_name;
+
+#print STDERR "EXECUTING: $sql\n";
+		$db->_cache_from_SELECT( $cachemap, $dataset, $sql );
+
+		$sql = "SELECT ".$db->quote_identifier( $key_field->get_sql_name )." FROM ".$db->quote_identifier($cache_table)." ORDER BY ".$db->quote_identifier("pos");
+	}
+
+#print STDERR "EXECUTING: $sql\n";
+	my $sth = $db->prepare_select( $sql, limit => $limit, offset => $offset );
+	$db->execute($sth, $sql);
+
+	my @results;
+
+	while(my $row = $sth->fetch)
+	{
+		push @results, $row->[0];
+	}
+
+	return \@results;
+}
+
+sub _split_order_by
+{
+	my( $self, $session, $dataset, $order ) = @_;
+
+	return () unless defined $order;
+
+	my $db = $session->get_database;
+
+	my @orders;
+
+	foreach my $fieldname ( split( "/", $order ) )
+	{
+		my $desc = 0;
+		if( $fieldname =~ s/^-// ) { $desc = 1; }
+		my $field = EPrints::Utils::field_from_config_string( $dataset, $fieldname );
+		if( $dataset->ordered )
+		{
+			push @orders, [
+					$field->get_name,
+					$desc ? "DESC" : "ASC"
+				];
+		}
+		else
+		{
+			push @orders, map {
+					[ $_, $desc ? "DESC" : "ASC" ]
+				} $field->get_sql_names;
+		}
+	}
+
+	return @orders;
+}
+
+=item $ids_map = $scond->process_distinctby( fields => [$field1, $field2, ... ], %opts )
+
+=== BASELINE SEARCH API ===
+=pod
+
+=item $ids = $scond->process( $session, [$indent], [$filter] );
+
+Return a reference to an array containing the ID's of items in
+the database which match this condition.
+
+If the search condition matches the whole dataset then it returns
+["ALL"] rather than a huge list of ID's.
+
+$indent is only used for debugging code. 
+
+$filter is only used in ops of type "grep". It is a reference to
+an array of ids of items to be greped, so that the grep does not
+need to be applied to all values in the database.
+
+=cut
+######################################################################
+
+sub process
+{
+	my( $self, %opts ) = @_;
+
+	my $session = $opts{session};
+	EPrints::abort "Requires session argument" if !defined $session;
+
+	my $db = $opts{session}->get_database;
+
+	my $dataset = $opts{dataset};
+	EPrints::abort "Requires dataset argument" if !defined $dataset;
+
+	my $cachemap = delete $opts{cachemap};
+	my $limit = delete $opts{limit};
+	my $offset = delete $opts{offset};
+
+	my $sql = $self->sql( %opts );
+
+	if( defined $cachemap )
+	{
+		my $key_field = $dataset->get_key_field;
+		my $cache_table = $cachemap->get_sql_table_name;
+
+#print STDERR "EXECUTING: $sql\n";
+		$db->_cache_from_SELECT( $cachemap, $dataset, $sql );
+
+		$sql = "SELECT ".$db->quote_identifier( $key_field->get_sql_name )." FROM ".$db->quote_identifier($cache_table)." ORDER BY ".$db->quote_identifier("pos");
+	}
+
+#print STDERR "EXECUTING: $sql\n";
+	my $sth = $db->prepare_select( $sql, limit => $limit, offset => $offset );
+	$db->execute($sth, $sql);
+
+	my @results;
+
+	while(my $row = $sth->fetch)
+	{
+		push @results, $row->[0];
+	}
+
+	return \@results;
+}
+
+sub _split_order_by
+{
+	my( $self, $session, $dataset, $order ) = @_;
+
+	return () unless defined $order;
+
+	my $db = $session->get_database;
+
+	my @orders;
+
+	foreach my $fieldname ( split( "/", $order ) )
+	{
+		my $desc = 0;
+		if( $fieldname =~ s/^-// ) { $desc = 1; }
+		my $field = EPrints::Utils::field_from_config_string( $dataset, $fieldname );
+		if( $dataset->ordered )
+		{
+			push @orders, [
+					$field->get_name,
+					$desc ? "DESC" : "ASC"
+				];
+		}
+		else
+		{
+			push @orders, map {
+					[ $_, $desc ? "DESC" : "ASC" ]
+				} $field->get_sql_names;
+		}
+	}
+
+	return @orders;
+}
+
+=item $ids_map = $scond->process_distinctby( fields => [$field1, $field2, ... ], %opts )
+
+=== WORKING SEARCH API CALLERS ===
+perl_lib/EPrints/Search.pm-1108-			oneshot => "TRUE",
+perl_lib/EPrints/Search.pm-1109-		} );
+perl_lib/EPrints/Search.pm-1110-		$cachemap->create_sql_table( $self->{dataset} );
+perl_lib/EPrints/Search.pm-1111-	}
+perl_lib/EPrints/Search.pm-1112-
+perl_lib/EPrints/Search.pm:1113:	my $unsorted_matches = $self->get_conditions->process(
+perl_lib/EPrints/Search.pm-1114-		session => $self->{session},
+perl_lib/EPrints/Search.pm-1115-		cachemap => $cachemap,
+perl_lib/EPrints/Search.pm-1116-		order => $self->{custom_order},
+perl_lib/EPrints/Search.pm-1117-		dataset => $self->{dataset},
+perl_lib/EPrints/Search.pm-1118-		limit => $self->{limit},
+perl_lib/EPrints/Search.pm-1119-		offset => $self->{offset},
+perl_lib/EPrints/Search.pm-1120-	);
+perl_lib/EPrints/Search.pm-1121-
+perl_lib/EPrints/Search.pm-1122-	my $results = EPrints::List->new(
+perl_lib/EPrints/Search.pm-1123-		session => $self->{session},
+perl_lib/EPrints/Search.pm-1124-		dataset => $self->{dataset},
+perl_lib/EPrints/Search.pm-1125-		encoded => $self->serialise,
+--
+perl_lib/EPrints/Search.pm-1144-sub perform_distinctby
+perl_lib/EPrints/Search.pm-1145-{
+perl_lib/EPrints/Search.pm-1146-	my( $self, $fields ) = @_;
+perl_lib/EPrints/Search.pm-1147-
+perl_lib/EPrints/Search.pm-1148-	# we don't do any caching of DISTINCT BY
+perl_lib/EPrints/Search.pm:1149:	return $self->get_conditions->process_distinctby(
+perl_lib/EPrints/Search.pm-1150-			session => $self->{session},
+perl_lib/EPrints/Search.pm-1151-			dataset => $self->{dataset},
+perl_lib/EPrints/Search.pm-1152-			fields => $fields,
+perl_lib/EPrints/Search.pm-1153-		);
+perl_lib/EPrints/Search.pm-1154-}
+perl_lib/EPrints/Search.pm-1155-
+perl_lib/EPrints/Search.pm-1156-=item ($values, $counts) = $searchexp->perform_groupby( $field )
+perl_lib/EPrints/Search.pm-1157-
+perl_lib/EPrints/Search.pm-1158-Perform a SQL GROUP BY on $field based on the current search parameters.
+perl_lib/EPrints/Search.pm-1159-
+perl_lib/EPrints/Search.pm-1160-Returns two array references, one containing a list of unique values and one a list of counts for each value.
+perl_lib/EPrints/Search.pm-1161-
+--
+perl_lib/EPrints/Search.pm-1164-sub perform_groupby
+perl_lib/EPrints/Search.pm-1165-{
+perl_lib/EPrints/Search.pm-1166-	my( $self, $field ) = @_;
+perl_lib/EPrints/Search.pm-1167-
+perl_lib/EPrints/Search.pm-1168-	# we don't do any caching of GROUP BY
+perl_lib/EPrints/Search.pm:1169:	return $self->get_conditions->process_groupby(
+perl_lib/EPrints/Search.pm-1170-			session => $self->{session},
+perl_lib/EPrints/Search.pm-1171-			dataset => $self->{dataset},
+perl_lib/EPrints/Search.pm-1172-			field => $field,
+perl_lib/EPrints/Search.pm-1173-		);
+perl_lib/EPrints/Search.pm-1174-}
+perl_lib/EPrints/Search.pm-1175-
+perl_lib/EPrints/Search.pm-1176-
+perl_lib/EPrints/Search.pm-1177-
+perl_lib/EPrints/Search.pm-1178-
+perl_lib/EPrints/Search.pm-1179-
+perl_lib/EPrints/Search.pm-1180-######################################################################
+perl_lib/EPrints/Search.pm-1181-# Legacy functions which daisy chain to the results object
+
+=== CHECK FOR CHANGES SINCE BASELINE ===
+
+=== TOOLBOX COMMIT HISTORY ===
+90a87edf Updates licensing and copyright info (#380)
+736440a3 Ups version to 3.4.4 and copyright boilerplate to 2022.
+fee96ae1 Ups version to 3.4.3 and copyright year to 2021.
+a8a59fe0 Upped version number to 3.4.2 in preparation for this full release. Updated copyright notice to 2020. Updated DEB dependencies.
+0c65ed79 Updating version number and licensing/copyright boilerplate.
+bb629b9e license text change
+8fd61a0f 3.4 Initial import
+
+=== SEARCH API COMMIT HISTORY ===
+90a87edf Updates licensing and copyright info (#380)
+736440a3 Ups version to 3.4.4 and copyright boilerplate to 2022.
+89adf42a Fixes #212
+331acabb Allow distinctby in searches if fields are sub/super classes of each other.
+fee96ae1 Ups version to 3.4.3 and copyright year to 2021.
+a8a59fe0 Upped version number to 3.4.2 in preparation for this full release. Updated copyright notice to 2020. Updated DEB dependencies.
+f3406a99 Add keywords field and like_list search condition providing a proper means of adding and seerching on multi-word terms with high sensitivity and specifity.
+fbe9c6bf Fixed #57. Introduces case-insensitive ID MetaField and Like search condition to facilitate this. Apply new MetaField type to username field and Email type MetaFields.
+
+=== INSTRUMENTATION INTEGRITY ===
+PASS: Instrumentation unchanged
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

@@ -1,0 +1,989 @@
+=== EXPLICIT LIST CONSTRUCTORS ===
+bin/export-266-
+bin/export-267-	my $list;
+bin/export-268-
+bin/export-269-	if( scalar @objectids )
+bin/export-270-	{
+bin/export:271:		$list = EPrints::List->new(
+bin/export-272-			dataset => $ds,
+bin/export-273-			session => $session,
+bin/export-274-			ids=>\@objectids );
+bin/export-275-	}
+bin/export-276-	else
+bin/export-277-	{
+bin/export-278-		my $searchexp = new EPrints::Search(
+bin/export-279-			allow_blank=>1,
+bin/export-280-			session=>$session,
+bin/export-281-			dataset=>$ds );
+bin/export-282-
+bin/export-283-		$list = $searchexp->perform_search;
+bin/export-284-	}
+bin/export-285-
+--
+bin/generate_sitemap-61-	my $xml = $repo->xml;
+bin/generate_sitemap-62-	my $urlset = $xml->create_element( "urlset", xmlns => "http://www.sitemaps.org/schemas/sitemap/0.9" );
+bin/generate_sitemap-63-	my @opts = ( $urlset, $xml );
+bin/generate_sitemap-64-
+bin/generate_sitemap-65-	my $ids = $eprints->ids($i, 1000);
+bin/generate_sitemap:66:	my $subset = EPrints::List->new( repository => $repo, dataset => $ds, ids => $ids );
+bin/generate_sitemap-67-	$subset->map( \&add_url, \@opts );
+bin/generate_sitemap-68-	
+bin/generate_sitemap-69-	$n++;
+bin/generate_sitemap-70-	open ( my $fh, ">:encoding(UTF-8)", "$sitemaps_dir/$n.xml" );
+bin/generate_sitemap-71-	print $fh "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n";
+bin/generate_sitemap-72-	print $fh $xml->to_string( $urlset );
+bin/generate_sitemap-73-	close $fh;
+bin/generate_sitemap-74-}
+bin/generate_sitemap-75-
+bin/generate_sitemap-76-open ( my $fh, ">:encoding(UTF-8)", $EPrints::SystemSettings::conf->{base_path} . "/archives/$repositoryid/html/" . $repo->config( 'defaultlanguage') . "/sitemap.xml" );
+bin/generate_sitemap-77-print $fh "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n";
+bin/generate_sitemap-78-my $xml = $repo->xml;
+bin/generate_sitemap-79-my $sitemapindex = $xml->create_element( "sitemapindex", xmlns => "http://www.sitemaps.org/schemas/sitemap/0.9" );
+bin/generate_sitemap-80-for ( my $i = 1; $i <= $n; $i++ )
+--
+bin/issues_audit-142-
+bin/issues_audit-143-my $ds = $session->get_archive()->get_dataset( 'eprint' );
+bin/issues_audit-144-my $list;
+bin/issues_audit-145-if( @ARGV )
+bin/issues_audit-146-{
+bin/issues_audit:147:	$list = EPrints::List->new(
+bin/issues_audit-148-		session => $session,
+bin/issues_audit-149-		dataset => $ds,
+bin/issues_audit-150-		ids => \@ARGV,
+bin/issues_audit-151-	);
+bin/issues_audit-152-}
+bin/issues_audit-153-else
+bin/issues_audit-154-{
+bin/issues_audit-155-	$list = $ds->search(
+bin/issues_audit-156-		filters => [
+bin/issues_audit-157-			{ meta_fields => [qw( eprint_status )], value => "archive buffer",
+bin/issues_audit-158-			match => "EQ", merge => "ANY", }
+bin/issues_audit-159-		]);
+bin/issues_audit-160-}
+bin/issues_audit-161-
+--
+cgi/opensearch-76-EPrints->abort( 'No available search engine' ) if !defined $search;
+cgi/opensearch-77-
+cgi/opensearch-78-$search->from_form();
+cgi/opensearch-79-
+cgi/opensearch-80-my $list = $search->execute;
+cgi/opensearch:81:$list = EPrints::List->new(
+cgi/opensearch-82-	session => $repo,
+cgi/opensearch-83-	dataset => $dataset,
+cgi/opensearch-84-	ids => $list->ids( $startOffset, $pageSize ),
+cgi/opensearch-85-);
+cgi/opensearch-86-
+cgi/opensearch-87-my $xml = $repo->xml;
+cgi/opensearch-88-my $links = $xml->create_document_fragment;
+cgi/opensearch-89-$links->appendChild( $xml->create_element( 'opensearch:Query',
+cgi/opensearch-90-	role => 'request',
+cgi/opensearch-91-	searchTerms => $q,
+cgi/opensearch-92-	startPage => $startPage,
+cgi/opensearch-93-	) );
+cgi/opensearch-94-$links->appendChild( $xml->create_text_node( "\n" ) );
+cgi/opensearch-95-$links->appendChild( $xml->create_data_element( 'opensearch:itemsPerPage',
+--
+perl_lib/EPrints/Apache/CRUD.pm-1621-		}
+perl_lib/EPrints/Apache/CRUD.pm-1622-		$r->content_type( $plugin->param( "mimetype" ) );
+perl_lib/EPrints/Apache/CRUD.pm-1623-		$plugin->initialise_fh( \*STDOUT );
+perl_lib/EPrints/Apache/CRUD.pm-1624-		$plugin->output_list(
+perl_lib/EPrints/Apache/CRUD.pm-1625-			%args,
+perl_lib/EPrints/Apache/CRUD.pm:1626:			list => EPrints::List->new(
+perl_lib/EPrints/Apache/CRUD.pm-1627-				session => $repo,
+perl_lib/EPrints/Apache/CRUD.pm-1628-				dataset => $repo->dataset( $datasetid ),
+perl_lib/EPrints/Apache/CRUD.pm-1629-				ids => \@ids
+perl_lib/EPrints/Apache/CRUD.pm-1630-			),
+perl_lib/EPrints/Apache/CRUD.pm-1631-			fh => \*STDOUT,
+perl_lib/EPrints/Apache/CRUD.pm-1632-		);
+perl_lib/EPrints/Apache/CRUD.pm-1633-	}
+perl_lib/EPrints/Apache/CRUD.pm-1634-	elsif( $self->scope == CRUD_SCOPE_DATAOBJ )
+perl_lib/EPrints/Apache/CRUD.pm-1635-	{
+perl_lib/EPrints/Apache/CRUD.pm-1636-		return HTTP_NOT_FOUND if !defined $dataobj;
+perl_lib/EPrints/Apache/CRUD.pm-1637-		if ( $repo->config("use_long_url_format") &&  ($dataset->base_id eq "file") && ( !defined $plugin || $plugin->get_type ne "Export" ) ) 
+perl_lib/EPrints/Apache/CRUD.pm-1638-		{
+perl_lib/EPrints/Apache/CRUD.pm-1639-			##	redirect /id/file/234  to  /id/eprint/23/1.pdf (part of the 84_sword.pl test) when use_long_url_format is turned on, instead of the summary page of the file dataobj.
+perl_lib/EPrints/Apache/CRUD.pm-1640-			my $url = $dataobj->get_url;
+--
+perl_lib/EPrints/DataObj/User.pm-1040-			$cond );
+perl_lib/EPrints/DataObj/User.pm-1041-	}
+perl_lib/EPrints/DataObj/User.pm-1042-
+perl_lib/EPrints/DataObj/User.pm-1043-	my $ids = $cond->process( session => $self->{session}, dataset => $opts{dataset} );
+perl_lib/EPrints/DataObj/User.pm-1044-
+perl_lib/EPrints/DataObj/User.pm:1045:	return EPrints::List->new(
+perl_lib/EPrints/DataObj/User.pm-1046-		session => $self->{session},
+perl_lib/EPrints/DataObj/User.pm-1047-		dataset => $opts{dataset},
+perl_lib/EPrints/DataObj/User.pm-1048-		ids => $ids,
+perl_lib/EPrints/DataObj/User.pm-1049-		order => "-datestamp" );
+perl_lib/EPrints/DataObj/User.pm-1050-}
+perl_lib/EPrints/DataObj/User.pm-1051-
+perl_lib/EPrints/DataObj/User.pm-1052-
+perl_lib/EPrints/DataObj/User.pm-1053-######################################################################
+perl_lib/EPrints/DataObj/User.pm-1054-=pod
+perl_lib/EPrints/DataObj/User.pm-1055-
+perl_lib/EPrints/DataObj/User.pm-1056-=item $boolean = $user->has_owner( $possible_owner )
+perl_lib/EPrints/DataObj/User.pm-1057-
+perl_lib/EPrints/DataObj/User.pm-1058-Returns C<true> if C<$possible_owner> is the same as this user.
+perl_lib/EPrints/DataObj/User.pm-1059-
+--
+perl_lib/EPrints/DataSet.pm-1472-
+perl_lib/EPrints/DataSet.pm-1473-sub list
+perl_lib/EPrints/DataSet.pm-1474-{
+perl_lib/EPrints/DataSet.pm-1475-	my( $self, $ids ) = @_;
+perl_lib/EPrints/DataSet.pm-1476-
+perl_lib/EPrints/DataSet.pm:1477:	return EPrints::List->new(
+perl_lib/EPrints/DataSet.pm-1478-		session => $self->{repository},
+perl_lib/EPrints/DataSet.pm-1479-		dataset => $self,
+perl_lib/EPrints/DataSet.pm-1480-		ids => $ids,
+perl_lib/EPrints/DataSet.pm-1481-	);
+perl_lib/EPrints/DataSet.pm-1482-}
+perl_lib/EPrints/DataSet.pm-1483-
+perl_lib/EPrints/DataSet.pm-1484-=begin InternalDoc
+perl_lib/EPrints/DataSet.pm-1485-
+perl_lib/EPrints/DataSet.pm-1486-=item $fields = $dataset->columns()
+perl_lib/EPrints/DataSet.pm-1487-
+perl_lib/EPrints/DataSet.pm-1488-Returns the default list of fields to show the user when browsing this dataset in a table. Returns an array ref of L<EPrints::MetaField> objects.
+perl_lib/EPrints/DataSet.pm-1489-
+perl_lib/EPrints/DataSet.pm-1490-=end InternalDoc
+perl_lib/EPrints/DataSet.pm-1491-
+--
+perl_lib/EPrints/List.pm-95-use strict;
+perl_lib/EPrints/List.pm-96-
+perl_lib/EPrints/List.pm-97-######################################################################
+perl_lib/EPrints/List.pm-98-=pod
+perl_lib/EPrints/List.pm-99-
+perl_lib/EPrints/List.pm:100:=item $list = EPrints::List->new( repository => $repository, dataset => $dataset, ids => $ids, [order => $order] );
+perl_lib/EPrints/List.pm-101-
+perl_lib/EPrints/List.pm:102:=item $list = EPrints::List->new( repository => $repository, dataset => $dataset, [desc => $desc], [desc_order => $desc_order], cache_id => $cache_id );
+perl_lib/EPrints/List.pm-103-
+perl_lib/EPrints/List.pm-104-B<N.B.> This method will be called infrequently as lists will
+perl_lib/EPrints/List.pm-105-generally created by an L<EPrints::Search>.
+perl_lib/EPrints/List.pm-106-
+perl_lib/EPrints/List.pm-107-Creates a new list object in memory only. Lists will be
+perl_lib/EPrints/List.pm-108-cached if any method requiring order is called or an explicit
+perl_lib/EPrints/List.pm-109-C<cache()> method is called.
+perl_lib/EPrints/List.pm-110-
+perl_lib/EPrints/List.pm-111-A serialised version of the search expression which created this list
+perl_lib/EPrints/List.pm-112-is store in the instance variable called  C<encoded>, if such a search
+perl_lib/EPrints/List.pm-113-expression exists.
+perl_lib/EPrints/List.pm-114-
+perl_lib/EPrints/List.pm-115-If C<keep_cache> instance variable is set to C<true> then the cache
+perl_lib/EPrints/List.pm-116-will not be disposed of at the end of the current L<EPrints::Session>.
+--
+perl_lib/EPrints/List.pm-135-#	$self->{keep_cache} = $opts{keep_cache};
+perl_lib/EPrints/List.pm-136-#	$self->{searchexp} = $opts{searchexp};
+perl_lib/EPrints/List.pm-137-
+perl_lib/EPrints/List.pm-138-	if( !defined $self->{cache_id} && !defined $self->{ids} )
+perl_lib/EPrints/List.pm-139-	{
+perl_lib/EPrints/List.pm:140:		EPrints::abort( "cache_id or ids must be defined in a EPrints::List->new()" );
+perl_lib/EPrints/List.pm-141-	}
+perl_lib/EPrints/List.pm-142-	if( !defined $self->{session} )
+perl_lib/EPrints/List.pm-143-	{
+perl_lib/EPrints/List.pm:144:		EPrints::abort( "session must be defined in a EPrints::List->new()" );
+perl_lib/EPrints/List.pm-145-	}
+perl_lib/EPrints/List.pm-146-	if( !defined $self->{dataset} )
+perl_lib/EPrints/List.pm-147-	{
+perl_lib/EPrints/List.pm:148:		EPrints::abort( "dataset must be defined in a EPrints::List->new()" );
+perl_lib/EPrints/List.pm-149-	}
+perl_lib/EPrints/List.pm-150-	bless $self, $class;
+perl_lib/EPrints/List.pm-151-
+perl_lib/EPrints/List.pm-152-	if( $self->{cache_id} )
+perl_lib/EPrints/List.pm-153-	{
+perl_lib/EPrints/List.pm-154-		$self->{keep_cache} = 1;
+perl_lib/EPrints/List.pm-155-	}
+perl_lib/EPrints/List.pm-156-
+perl_lib/EPrints/List.pm-157-	if( $self->{keep_cache} )
+perl_lib/EPrints/List.pm-158-	{
+perl_lib/EPrints/List.pm-159-		$self->cache;
+perl_lib/EPrints/List.pm-160-	}
+perl_lib/EPrints/List.pm-161-
+perl_lib/EPrints/List.pm-162-	return $self;
+--
+perl_lib/EPrints/List.pm-203-		"$encoded(reordered:$new_order)", # nb. not very neat.
+perl_lib/EPrints/List.pm-204-		$self->{dataset},
+perl_lib/EPrints/List.pm-205-		$srctable,
+perl_lib/EPrints/List.pm-206-		$new_order );
+perl_lib/EPrints/List.pm-207-
+perl_lib/EPrints/List.pm:208:	my $new_list = EPrints::List->new(
+perl_lib/EPrints/List.pm-209-		session=>$self->{session},
+perl_lib/EPrints/List.pm-210-		dataset=>$self->{dataset},
+perl_lib/EPrints/List.pm-211-		searchexp=>$self->{searchexp},
+perl_lib/EPrints/List.pm-212-		order=>$new_order,
+perl_lib/EPrints/List.pm-213-		keep_cache=>$self->{keep_cache},
+perl_lib/EPrints/List.pm-214-		cache_id => $new_cache_id );
+perl_lib/EPrints/List.pm-215-		
+perl_lib/EPrints/List.pm-216-	return $new_list;
+perl_lib/EPrints/List.pm-217-}
+perl_lib/EPrints/List.pm-218-		
+perl_lib/EPrints/List.pm-219-######################################################################
+perl_lib/EPrints/List.pm-220-=pod
+perl_lib/EPrints/List.pm-221-
+perl_lib/EPrints/List.pm-222-=item $new_list = $list->union( $list2, [$order] );
+--
+perl_lib/EPrints/List.pm-238-	my %newids = ();
+perl_lib/EPrints/List.pm-239-	foreach( @{$ids1}, @{$ids2} ) { $newids{$_}=1; }
+perl_lib/EPrints/List.pm-240-	my @objectids = keys %newids;
+perl_lib/EPrints/List.pm-241-
+perl_lib/EPrints/List.pm-242-	# losing desc, although could be added later.
+perl_lib/EPrints/List.pm:243:	return EPrints::List->new(
+perl_lib/EPrints/List.pm-244-		dataset => $self->{dataset},
+perl_lib/EPrints/List.pm-245-		session => $self->{session},
+perl_lib/EPrints/List.pm-246-		order => $order,
+perl_lib/EPrints/List.pm-247-		ids=>\@objectids );
+perl_lib/EPrints/List.pm-248-}
+perl_lib/EPrints/List.pm-249-
+perl_lib/EPrints/List.pm-250-######################################################################
+perl_lib/EPrints/List.pm-251-=pod
+perl_lib/EPrints/List.pm-252-
+perl_lib/EPrints/List.pm-253-=item $new_list = $list->remainder( $list2, [$order] );
+perl_lib/EPrints/List.pm-254-
+perl_lib/EPrints/List.pm-255-Returns a new list from this list with elements from C<$list2> removed.
+perl_lib/EPrints/List.pm-256-If C<$order> is not defined then this new list will not be in any
+perl_lib/EPrints/List.pm-257-particular order.
+--
+perl_lib/EPrints/List.pm-270-	foreach( @{$ids1} ) { $newids{$_}=1; }
+perl_lib/EPrints/List.pm-271-	foreach( @{$ids2} ) { delete $newids{$_}; }
+perl_lib/EPrints/List.pm-272-	my @objectids = keys %newids;
+perl_lib/EPrints/List.pm-273-
+perl_lib/EPrints/List.pm-274-	# losing desc, although could be added later.
+perl_lib/EPrints/List.pm:275:	return EPrints::List->new(
+perl_lib/EPrints/List.pm-276-		dataset => $self->{dataset},
+perl_lib/EPrints/List.pm-277-		session => $self->{session},
+perl_lib/EPrints/List.pm-278-		order => $order,
+perl_lib/EPrints/List.pm-279-		ids=>\@objectids );
+perl_lib/EPrints/List.pm-280-}
+perl_lib/EPrints/List.pm-281-
+perl_lib/EPrints/List.pm-282-######################################################################
+perl_lib/EPrints/List.pm-283-=pod
+perl_lib/EPrints/List.pm-284-
+perl_lib/EPrints/List.pm-285-=item $new_list = $list->intersect( $list2, [$order] );
+perl_lib/EPrints/List.pm-286-
+perl_lib/EPrints/List.pm-287-Returns a new list containing only the elements which are in both this
+perl_lib/EPrints/List.pm-288-list and C<$list2>.  If C<$order> is not defined then this new list
+perl_lib/EPrints/List.pm-289-will not be in any particular order.
+--
+perl_lib/EPrints/List.pm-302-	foreach( @{$ids1} ) { $n{$_}=1; }
+perl_lib/EPrints/List.pm-303-	my @objectids = ();
+perl_lib/EPrints/List.pm-304-	foreach( @{$ids2} ) { next unless( $n{$_} ); push @objectids, $_; }
+perl_lib/EPrints/List.pm-305-
+perl_lib/EPrints/List.pm-306-	# losing desc, although could be added later.
+perl_lib/EPrints/List.pm:307:	return EPrints::List->new(
+perl_lib/EPrints/List.pm-308-		dataset => $self->{dataset},
+perl_lib/EPrints/List.pm-309-		session => $self->{session},
+perl_lib/EPrints/List.pm-310-		order => $order,
+perl_lib/EPrints/List.pm-311-		ids=>\@objectids );
+perl_lib/EPrints/List.pm-312-}
+perl_lib/EPrints/List.pm-313-
+perl_lib/EPrints/List.pm-314-######################################################################
+perl_lib/EPrints/List.pm-315-=pod
+perl_lib/EPrints/List.pm-316-
+perl_lib/EPrints/List.pm-317-=item $list->cache
+perl_lib/EPrints/List.pm-318-
+perl_lib/EPrints/List.pm-319-Cache this list in the database.
+perl_lib/EPrints/List.pm-320-
+perl_lib/EPrints/List.pm-321-This method should not generally need to be called as caching should
+--
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-146-	my @ids;
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-147-
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-148-	my $dataobj = $self->SUPER::epdata_to_dataobj( $dataset, $epdata );
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-149-	push @ids, $dataobj->id if defined $dataobj;
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-150-
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm:151:	return EPrints::List->new(
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-152-		session => $self->{repository},
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-153-		dataset => $dataset,
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-154-		ids => \@ids );
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-155-}
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-156-
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-157-sub epdata_to_dataobj
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-158-{
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-159-	my( $self, $epdata ) = @_;
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-160-
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-161-	$self->{epdata} = $epdata;
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-162-
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-163-	return undef;
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-164-}
+perl_lib/EPrints/Plugin/Import/AtomMultipart.pm-165-
+--
+perl_lib/EPrints/Plugin/Import/Binary.pm-70-	my @ids;
+perl_lib/EPrints/Plugin/Import/Binary.pm-71-
+perl_lib/EPrints/Plugin/Import/Binary.pm-72-	my $dataobj = $self->epdata_to_dataobj( $dataset, $epdata );
+perl_lib/EPrints/Plugin/Import/Binary.pm-73-	push @ids, $dataobj->id if defined $dataobj;
+perl_lib/EPrints/Plugin/Import/Binary.pm-74-
+perl_lib/EPrints/Plugin/Import/Binary.pm:75:	return EPrints::List->new(
+perl_lib/EPrints/Plugin/Import/Binary.pm-76-		session => $self->{repository},
+perl_lib/EPrints/Plugin/Import/Binary.pm-77-		dataset => $dataset,
+perl_lib/EPrints/Plugin/Import/Binary.pm-78-		ids => \@ids );
+perl_lib/EPrints/Plugin/Import/Binary.pm-79-}
+perl_lib/EPrints/Plugin/Import/Binary.pm-80-
+perl_lib/EPrints/Plugin/Import/Binary.pm-81-1;
+perl_lib/EPrints/Plugin/Import/Binary.pm-82-
+perl_lib/EPrints/Plugin/Import/Binary.pm-83-=head1 COPYRIGHT AND LICENSE
+perl_lib/EPrints/Plugin/Import/Binary.pm-84-
+perl_lib/EPrints/Plugin/Import/Binary.pm-85-=begin COPYRIGHT_AND_LICENSE
+perl_lib/EPrints/Plugin/Import/Binary.pm-86-
+perl_lib/EPrints/Plugin/Import/Binary.pm-87-Copyright University of Southampton under the GNU Lesser General Public License. See README at https://github.com/eprints/eprints3.5 for further information.
+perl_lib/EPrints/Plugin/Import/Binary.pm-88-
+perl_lib/EPrints/Plugin/Import/Binary.pm-89-EPrints 3.5 is supplied by EPrints Services.
+--
+perl_lib/EPrints/Plugin/Import/Compressed.pm-71-	my @ids;
+perl_lib/EPrints/Plugin/Import/Compressed.pm-72-
+perl_lib/EPrints/Plugin/Import/Compressed.pm-73-	my $dataobj = $self->epdata_to_dataobj( $dataset, $epdata );
+perl_lib/EPrints/Plugin/Import/Compressed.pm-74-	push @ids, $dataobj->id if defined $dataobj;
+perl_lib/EPrints/Plugin/Import/Compressed.pm-75-
+perl_lib/EPrints/Plugin/Import/Compressed.pm:76:	return EPrints::List->new(
+perl_lib/EPrints/Plugin/Import/Compressed.pm-77-		session => $repo,
+perl_lib/EPrints/Plugin/Import/Compressed.pm-78-		dataset => $dataset,
+perl_lib/EPrints/Plugin/Import/Compressed.pm-79-		ids => \@ids );
+perl_lib/EPrints/Plugin/Import/Compressed.pm-80-}
+perl_lib/EPrints/Plugin/Import/Compressed.pm-81-
+perl_lib/EPrints/Plugin/Import/Compressed.pm-82-
+perl_lib/EPrints/Plugin/Import/Compressed.pm-83-######################################################################
+perl_lib/EPrints/Plugin/Import/Compressed.pm-84-=pod
+perl_lib/EPrints/Plugin/Import/Compressed.pm-85-
+perl_lib/EPrints/Plugin/Import/Compressed.pm-86-=item $success = $doc->upload_archive( $filehandle, $filename, $archive_format )
+perl_lib/EPrints/Plugin/Import/Compressed.pm-87-
+perl_lib/EPrints/Plugin/Import/Compressed.pm-88-Upload the contents of the given archive file. How to deal with the 
+perl_lib/EPrints/Plugin/Import/Compressed.pm-89-archive format is configured in SystemSettings. 
+perl_lib/EPrints/Plugin/Import/Compressed.pm-90-
+--
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-79-	);
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-80-
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-81-	eval { EPrints::XML::event_parse( $opts{fh}, $handler ) };
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-82-	die $@ if $@ and "$@" ne "\n";
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-83-
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm:84:	return EPrints::List->new(
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-85-			dataset => $opts{dataset},
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-86-			session => $self->{session},
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-87-			ids => $handler->{imported} );
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-88-}
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-89-
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-90-sub xml_to_dataobj
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-91-{
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-92-	my( $self, $dataset, $xml ) = @_;
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-93-
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-94-	my $epdata = $self->xml_to_epdata( $dataset, $xml );
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-95-	return $self->epdata_to_dataobj( $dataset, $epdata );
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-96-}
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-97-
+perl_lib/EPrints/Plugin/Import/DefaultXML.pm-98-sub xml_to_text
+--
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-45-		{
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-46-			push @ids, $dataobj->get_id;
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-47-		}
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-48-	}
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-49-	
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm:50:	return EPrints::List->new( 
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-51-		dataset => $opts{dataset}, 
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-52-		session => $plugin->{session},
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-53-		ids=>\@ids );
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-54-}
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-55-
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-56-sub convert_input 
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-57-{
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-58-	my ( $plugin, $input_data ) = @_;
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-59-
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-60-	return if $input_data =~ m/^\s*(#|$)/;
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-61-	chomp $input_data;
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-62-	my @vals = split /:/ , $input_data;
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-63-
+perl_lib/EPrints/Plugin/Import/FlatSubjects.pm-64-	# percent-decode "%3A" to ":"
+--
+perl_lib/EPrints/Plugin/Import/PDF.pm-35-
+perl_lib/EPrints/Plugin/Import/PDF.pm-36-	my @ids;
+perl_lib/EPrints/Plugin/Import/PDF.pm-37-	my $dataobj = $plugin->epdata_to_dataobj( $opts{dataset}, $epdata );
+perl_lib/EPrints/Plugin/Import/PDF.pm-38-	push @ids, $dataobj->id if $dataobj;
+perl_lib/EPrints/Plugin/Import/PDF.pm-39-
+perl_lib/EPrints/Plugin/Import/PDF.pm:40:	return EPrints::List->new(
+perl_lib/EPrints/Plugin/Import/PDF.pm-41-		dataset => $opts{dataset},
+perl_lib/EPrints/Plugin/Import/PDF.pm-42-		session => $plugin->{session},
+perl_lib/EPrints/Plugin/Import/PDF.pm-43-		ids => \@ids,
+perl_lib/EPrints/Plugin/Import/PDF.pm-44-	);
+perl_lib/EPrints/Plugin/Import/PDF.pm-45-}
+perl_lib/EPrints/Plugin/Import/PDF.pm-46-
+perl_lib/EPrints/Plugin/Import/PDF.pm-47-sub generate_epdata
+perl_lib/EPrints/Plugin/Import/PDF.pm-48-{
+perl_lib/EPrints/Plugin/Import/PDF.pm-49-	my( $plugin, %opts ) = @_;
+perl_lib/EPrints/Plugin/Import/PDF.pm-50-
+perl_lib/EPrints/Plugin/Import/PDF.pm-51-	my $repository = $plugin->{repository};
+perl_lib/EPrints/Plugin/Import/PDF.pm-52-	my $filename = $opts{filename};
+perl_lib/EPrints/Plugin/Import/PDF.pm-53-
+perl_lib/EPrints/Plugin/Import/PDF.pm-54-	my %flags = map { $_ => 1 } @{$opts{actions}};
+--
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-146-			my( $session, $dataset, $item ) = @_;
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-147-			my $rv = &{$fn}( $item, $user, $mode );
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-148-			push @ids, $item->get_id() if $rv != 0;
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-149-			# print STDERR "[" . $item->get_id() . "]=[$rv]\n";
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-150-		} );
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm:151:		$list = EPrints::List->new( session => $list->{session}, dataset => $list->{dataset}, ids => \@ids, order => $list->{order} );
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-152-	}
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-153-
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-154-	if( $list->count == 0 && !$self->{processor}->{search}->{show_zero_results} )
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-155-	{
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-156-		$self->{processor}->add_message( "warning",
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-157-			$self->{session}->html_phrase(
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-158-				"lib/searchexpression:noresults") );
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-159-		$self->{processor}->{search_subscreen} = "form";
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-160-	}
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-161-
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-162-	$self->{processor}->{results} = $list;
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-163-}	
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-164-
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-165-sub search_dataset
+--
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1060-		$offset = 0 if !EPrints::Utils::is_set( $offset );
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1061-		$n = $results->count if !EPrints::Utils::is_set( $n );
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1062-		$offset += 0 if defined $offset;
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1063-		$n += 0 if defined $n;
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1064-		my $ids = $results->get_ids( $offset, $n );
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm:1065:		$results = EPrints::List->new(
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1066-			session => $self->{session},
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1067-			dataset => $results->{dataset},
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1068-			ids => $ids );
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1069-	}
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1070-
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1071-	my $format = $self->{processor}->{export_format};
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1072-	my $plugin = $self->{session}->plugin( "Export::" . $format );
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1073-
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1074-	# Set the Content-Disposition field to 'attachment' rather than its default
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1075-	# value of 'inline'. This will "force" the browser to download the file
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1076-	# rather than showing it in-browser.
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1077-	if( $self->{repository}->config( 'export_file_as_attachment' ) || defined $plugin->param( 'content_disposition' ) )
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1078-	{
+perl_lib/EPrints/Plugin/Screen/AbstractSearch.pm-1079-		# Allow plugins to override the default on a case-by-case basis
+--
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-127-
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-128-	my $list;
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-129-	my $doc = $eprint->create_subdataobj( "documents", $epdata );
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-130-	if( defined $doc )
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-131-	{
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm:132:		$list = EPrints::List->new(
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-133-			session => $session,
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-134-			dataset => $doc->dataset,
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-135-			ids => [$doc->id]
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-136-		);
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-137-		$processor->{notes}->{upload_plugin}->{document} = $doc;
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-138-	}
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-139-
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-140-	if( !defined $list || $list->count == 0 )
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-141-	{
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-142-		$processor->add_message( "error", $session->html_phrase( "Plugin/InputForm/Component/Upload:create_failed" ) );
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-143-		return;
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-144-	}
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-145-
+perl_lib/EPrints/Plugin/Screen/EPrint/UploadMethod/File.pm-146-	for(@{$list->ids})
+--
+perl_lib/EPrints/Search.pm-1079-	$self->{error} = undef;
+perl_lib/EPrints/Search.pm-1080-
+perl_lib/EPrints/Search.pm-1081-	# cjg hmmm check cache still exists?
+perl_lib/EPrints/Search.pm-1082-	if( defined $self->{cache_id} )
+perl_lib/EPrints/Search.pm-1083-	{
+perl_lib/EPrints/Search.pm:1084:		return EPrints::List->new(
+perl_lib/EPrints/Search.pm-1085-			session => $self->{session},
+perl_lib/EPrints/Search.pm-1086-			dataset => $self->{dataset},
+perl_lib/EPrints/Search.pm-1087-			encoded => $self->serialise,
+perl_lib/EPrints/Search.pm-1088-			cache_id => $self->{cache_id},
+perl_lib/EPrints/Search.pm-1089-			searchexp => $self,
+perl_lib/EPrints/Search.pm-1090-			order => $self->{custom_order},
+perl_lib/EPrints/Search.pm-1091-		);
+perl_lib/EPrints/Search.pm-1092-	}
+perl_lib/EPrints/Search.pm-1093-
+perl_lib/EPrints/Search.pm-1094-
+perl_lib/EPrints/Search.pm-1095-	# print STDERR $self->get_conditions->describe."\n\n";
+perl_lib/EPrints/Search.pm-1096-
+perl_lib/EPrints/Search.pm-1097-	my $cachemap;
+perl_lib/EPrints/Search.pm-1098-
+--
+perl_lib/EPrints/Search.pm-1117-		dataset => $self->{dataset},
+perl_lib/EPrints/Search.pm-1118-		limit => $self->{limit},
+perl_lib/EPrints/Search.pm-1119-		offset => $self->{offset},
+perl_lib/EPrints/Search.pm-1120-	);
+perl_lib/EPrints/Search.pm-1121-
+perl_lib/EPrints/Search.pm:1122:	my $results = EPrints::List->new(
+perl_lib/EPrints/Search.pm-1123-		session => $self->{session},
+perl_lib/EPrints/Search.pm-1124-		dataset => $self->{dataset},
+perl_lib/EPrints/Search.pm-1125-		encoded => $self->serialise,
+perl_lib/EPrints/Search.pm-1126-		keep_cache => $self->{keep_cache},
+perl_lib/EPrints/Search.pm-1127-		ids => $unsorted_matches,
+perl_lib/EPrints/Search.pm-1128-		cache_id => (defined $cachemap ? $cachemap->get_uuid : undef ),
+perl_lib/EPrints/Search.pm-1129-		searchexp => $self,
+perl_lib/EPrints/Search.pm-1130-		order => $self->{custom_order},
+perl_lib/EPrints/Search.pm-1131-	);
+perl_lib/EPrints/Search.pm-1132-
+perl_lib/EPrints/Search.pm-1133-	$self->{cache_id} = $results->get_cache_id;
+perl_lib/EPrints/Search.pm-1134-
+perl_lib/EPrints/Search.pm-1135-	return $results;
+perl_lib/EPrints/Search.pm-1136-}
+--
+perl_lib/EPrints/Toolbox.pm-364-	my( $rc, $value, $order ) = _aux_tool_searchEprint( %opts );
+perl_lib/EPrints/Toolbox.pm-365-
+perl_lib/EPrints/Toolbox.pm-366-	if( $rc ) { return( $rc, $value ); }
+perl_lib/EPrints/Toolbox.pm-367-
+perl_lib/EPrints/Toolbox.pm-368-	my $dataset = $opts{session}->get_repository->get_dataset( 'eprint' ); 
+perl_lib/EPrints/Toolbox.pm:369:	my $list = EPrints::List->new( 
+perl_lib/EPrints/Toolbox.pm-370-		session => $opts{session},
+perl_lib/EPrints/Toolbox.pm-371-		dataset => $dataset,
+perl_lib/EPrints/Toolbox.pm-372-		ids => $value,
+perl_lib/EPrints/Toolbox.pm-373-		keep_cache=>1,
+perl_lib/EPrints/Toolbox.pm-374-		order => $order );
+perl_lib/EPrints/Toolbox.pm-375-
+perl_lib/EPrints/Toolbox.pm-376-	my $plugin = $opts{session}->plugin( "Export::XML" );
+perl_lib/EPrints/Toolbox.pm-377-
+perl_lib/EPrints/Toolbox.pm-378-	return( 0, $plugin->output_list( list=>$list ) );
+perl_lib/EPrints/Toolbox.pm-379-}
+perl_lib/EPrints/Toolbox.pm-380-
+perl_lib/EPrints/Toolbox.pm-381-
+perl_lib/EPrints/Toolbox.pm-382-sub xml_to_conditions
+perl_lib/EPrints/Toolbox.pm-383-{
+
+=== EXPLICIT CACHE CALLS ===
+perl_lib/EPrints/Database.pm:2051:=item $cacheid = $db->cache( $searchexp, $dataset, $srctable, [$order], [$list] )
+perl_lib/EPrints/List.pm:159:		$self->cache;
+perl_lib/EPrints/List.pm:195:	$self->cache;
+perl_lib/EPrints/List.pm:202:	my $new_cache_id  = $db->cache(
+perl_lib/EPrints/List.pm:350:		$self->{cache_id} = $db->cache(
+perl_lib/EPrints/List.pm:360:	$self->{cache_id} = $db->cache(
+perl_lib/EPrints/List.pm:371:		my $new_cache_id = $db->cache(
+perl_lib/EPrints/PluginFactory.pm:143:=item $v = $plugins->cache( $k [, $v ] )
+perl_lib/EPrints/ScreenProcessor.pm:71:	my $screen_lists = $session->get_plugin_factory->cache( "screen_lists" );
+perl_lib/EPrints/ScreenProcessor.pm:166:	return $session->get_plugin_factory->cache( "screen_lists", $screen_lists );
+perl_lib/EPrints/ScreenProcessor.pm:195:	my $screen_lists = $self->{session}->get_plugin_factory->cache( "screen_lists" );
+
+=== USER EDITABLE EPRINTS ===
+1005:sub editable_eprints_list
+1006-{
+1007-	my( $self, %opts ) = @_;
+1008-
+1009-	$opts{dataset} = $self->{session}->dataset( "eprint" ) if !defined $opts{dataset};
+1010-
+1011-	if( !$self->is_set( 'editperms' ) )
+1012-	{
+1013-		return $opts{dataset}->search(
+1014-			custom_order => "-datestamp",
+1015-			%opts );
+1016-	}
+1017-
+1018-	my @conds;
+1019-
+1020-	my $editperms = $self->{dataset}->get_field( "editperms" );
+1021-	foreach my $sv ( @{$self->get_value( 'editperms' )} )
+1022-	{
+1023-		push @conds, $editperms->make_searchexp(
+1024-			$self->{session},
+1025-			$sv )->get_conditions;
+1026-	}
+1027-
+1028-	my $cond = EPrints::Search::Condition->new( "OR", @conds );
+1029-
+1030-	# Condition::process() doesn't check dataset filters, so manually
+1031-	# add them here
+1032-	$opts{filters} = [] if !defined $opts{filters};
+1033-	push @{$opts{filters}}, $opts{dataset}->get_filters;
+1034-
+1035-	if( EPrints::Utils::is_set( $opts{filters} ) )
+1036-	{
+1037-		my $searchexp = $opts{dataset}->prepare_search( %opts );
+1038-		$cond = EPrints::Search::Condition->new( "AND",
+1039-			$searchexp->get_conditions,
+1040-			$cond );
+1041-	}
+1042-
+1043-	my $ids = $cond->process( session => $self->{session}, dataset => $opts{dataset} );
+1044-
+1045-	return EPrints::List->new(
+1046-		session => $self->{session},
+1047-		dataset => $opts{dataset},
+1048-		ids => $ids,
+1049-		order => "-datestamp" );
+1050-}
+1051-
+1052-
+1053-######################################################################
+1054-=pod
+1055-
+1056-=item $boolean = $user->has_owner( $possible_owner )
+1057-
+1058-Returns C<true> if C<$possible_owner> is the same as this user.
+1059-
+1060-=cut
+1061-######################################################################
+1062-
+1063-sub has_owner
+1064-{
+1065-	my( $self, $possible_owner ) = @_;
+1066-
+1067-	if( $possible_owner->get_value( "userid" ) == $self->get_value( "userid" ) )
+1068-	{
+1069-		return 1;
+1070-	}
+1071-
+1072-	return 0;
+1073-}
+1074-
+1075-
+1076-######################################################################
+1077-=pod
+1078-
+1079-=item $ok = $user->mail( $subjectid, $message, [$replyto, $email, $cc_list] )
+1080-
+1081-Send an email to this user. 
+1082-
+1083-C<$subjectid> is the ID of a phrase to use as the subject of this 
+1084-email.
+1085-
+1086-C<$message> is an XML DOM object describing the message in simple 
+1087-XHTML.
+1088-
+1089-C<$replyto> is the reply to address for this email, if different to 
+1090-the repository default.
+1091-
+1092-C<$email> is the email address to send this email to if different from
+1093-this users configured email address.
+1094-
+1095-C<$cc_list> is an optional CC list (array reference)
+1096-
+1097-Returns C<true> if the email was sent OK.
+1098-
+1099-=cut
+1100-######################################################################
+1101-
+1102-sub mail
+1103-{
+1104-	my( $self,   $subjectid, $message, $replyto,  $email, $cc_list ) = @_;	#EPrints Services/sf2 2010-11-18 added optional cc_list (array ref) for GREENWICH-17
+1105-	#   User   , string,     DOM,      User/undef Other Email
+
+=== LIST CONSTRUCTOR ===
+122:sub new
+123-{
+124-	my( $class, %self ) = @_;
+125-
+126-	$self{session} = $self{repository} if !defined $self{session};
+127-
+128-	my $self = \%self;
+129-#	$self->{session} = $opts{session} || $opts{repository};
+130-#	$self->{dataset} = $opts{dataset};
+131-#	$self->{ids} = $opts{ids};
+132-#	$self->{order} = $opts{order};
+133-#	$self->{encoded} = $opts{encoded};
+134-#	$self->{cache_id} = $opts{cache_id};
+135-#	$self->{keep_cache} = $opts{keep_cache};
+136-#	$self->{searchexp} = $opts{searchexp};
+137-
+138-	if( !defined $self->{cache_id} && !defined $self->{ids} )
+139-	{
+140-		EPrints::abort( "cache_id or ids must be defined in a EPrints::List->new()" );
+141-	}
+142-	if( !defined $self->{session} )
+143-	{
+144-		EPrints::abort( "session must be defined in a EPrints::List->new()" );
+145-	}
+146-	if( !defined $self->{dataset} )
+147-	{
+148-		EPrints::abort( "dataset must be defined in a EPrints::List->new()" );
+149-	}
+150-	bless $self, $class;
+151-
+152-	if( $self->{cache_id} )
+153-	{
+154-		$self->{keep_cache} = 1;
+155-	}
+156-
+157-	if( $self->{keep_cache} )
+158-	{
+159-		$self->cache;
+160-	}
+161-
+162-	return $self;
+163-}
+164-
+165-
+166-######################################################################
+167-=pod
+168-
+169-=item $new_list = $list->reorder( $new_order );
+170-
+171-Returns a new list from this one, but sorted using ordering defined in
+172-the string C<$new_order>.
+173-
+174-The following example re-orders the list in reverse order based on
+175-C<datestamp>.  I.e. the date an L<EPrints::DataObj::EPrint> is first
+176-moved to the live archive.
+177-
+178-	$new_list = $list->reorder( "-datestamp" ); #
+179-
+180-=cut
+181-######################################################################
+182-
+183-sub reorder
+184-{
+185-	my( $self, $new_order ) = @_;
+186-
+187-	# no need to order 0 or 1 length lists.
+188-	if( $self->count < 2 )
+189-	{
+190-		return $self;
+191-	}
+192-
+193-	# must be cached to be reordered
+194-
+195-	$self->cache;
+196-
+197-	my $db = $self->{session}->get_database;
+198-
+199-	my $srctable = $db->cache_table( $self->{cache_id} );
+200-
+201-	my $encoded = defined($self->{encoded}) ? $self->{encoded} : "";
+202-	my $new_cache_id  = $db->cache(
+203-		"$encoded(reordered:$new_order)", # nb. not very neat.
+204-		$self->{dataset},
+205-		$srctable,
+206-		$new_order );
+207-
+208-	my $new_list = EPrints::List->new(
+209-		session=>$self->{session},
+210-		dataset=>$self->{dataset},
+211-		searchexp=>$self->{searchexp},
+212-		order=>$new_order,
+213-		keep_cache=>$self->{keep_cache},
+214-		cache_id => $new_cache_id );
+215-		
+216-	return $new_list;
+217-}
+218-		
+219-######################################################################
+220-=pod
+221-
+222-=item $new_list = $list->union( $list2, [$order] );
+223-
+224-Returns a new list combining this list and C<$list2>. If C<$order> is
+225-not  defined then this combined list will not be in any particular
+226-order.
+227-
+228-=cut
+229-######################################################################
+230-
+231-sub union
+232-{
+233-	my( $self, $list2, $order ) = @_;
+234-
+235-	my $ids1 = $self->get_ids;
+236-	my $ids2 = $list2->get_ids;
+237-
+238-	my %newids = ();
+239-	foreach( @{$ids1}, @{$ids2} ) { $newids{$_}=1; }
+240-	my @objectids = keys %newids;
+241-
+242-	# losing desc, although could be added later.
+243-	return EPrints::List->new(
+244-		dataset => $self->{dataset},
+245-		session => $self->{session},
+246-		order => $order,
+247-		ids=>\@objectids );
+248-}
+249-
+250-######################################################################
+251-=pod
+252-
+253-=item $new_list = $list->remainder( $list2, [$order] );
+254-
+255-Returns a new list from this list with elements from C<$list2> removed.
+256-If C<$order> is not defined then this new list will not be in any
+257-particular order.
+258-
+259-=cut
+260-######################################################################
+261-
+262-sub remainder
+263-{
+264-	my( $self, $list2, $order ) = @_;
+265-
+266-	my $ids1 = $self->get_ids;
+267-	my $ids2 = $list2->get_ids;
+268-
+269-	my %newids = ();
+270-	foreach( @{$ids1} ) { $newids{$_}=1; }
+271-	foreach( @{$ids2} ) { delete $newids{$_}; }
+272-	my @objectids = keys %newids;
+
+=== LIST REORDERING ===
+183:sub reorder
+184-{
+185-	my( $self, $new_order ) = @_;
+186-
+187-	# no need to order 0 or 1 length lists.
+188-	if( $self->count < 2 )
+189-	{
+190-		return $self;
+191-	}
+192-
+193-	# must be cached to be reordered
+194-
+195-	$self->cache;
+196-
+197-	my $db = $self->{session}->get_database;
+198-
+199-	my $srctable = $db->cache_table( $self->{cache_id} );
+200-
+201-	my $encoded = defined($self->{encoded}) ? $self->{encoded} : "";
+202-	my $new_cache_id  = $db->cache(
+203-		"$encoded(reordered:$new_order)", # nb. not very neat.
+204-		$self->{dataset},
+205-		$srctable,
+206-		$new_order );
+207-
+208-	my $new_list = EPrints::List->new(
+209-		session=>$self->{session},
+210-		dataset=>$self->{dataset},
+211-		searchexp=>$self->{searchexp},
+212-		order=>$new_order,
+213-		keep_cache=>$self->{keep_cache},
+214-		cache_id => $new_cache_id );
+215-		
+216-	return $new_list;
+217-}
+218-		
+219-######################################################################
+220-=pod
+221-
+222-=item $new_list = $list->union( $list2, [$order] );
+223-
+224-Returns a new list combining this list and C<$list2>. If C<$order> is
+225-not  defined then this combined list will not be in any particular
+226-order.
+227-
+228-=cut
+229-######################################################################
+230-
+231:sub union
+232-{
+233-	my( $self, $list2, $order ) = @_;
+234-
+235-	my $ids1 = $self->get_ids;
+236-	my $ids2 = $list2->get_ids;
+237-
+238-	my %newids = ();
+239-	foreach( @{$ids1}, @{$ids2} ) { $newids{$_}=1; }
+240-	my @objectids = keys %newids;
+241-
+242-	# losing desc, although could be added later.
+243-	return EPrints::List->new(
+244-		dataset => $self->{dataset},
+245-		session => $self->{session},
+246-		order => $order,
+247-		ids=>\@objectids );
+248-}
+249-
+250-######################################################################
+251-=pod
+252-
+253-=item $new_list = $list->remainder( $list2, [$order] );
+254-
+255-Returns a new list from this list with elements from C<$list2> removed.
+256-If C<$order> is not defined then this new list will not be in any
+257-particular order.
+258-
+259-=cut
+260-######################################################################
+261-
+262-sub remainder
+263-{
+264-	my( $self, $list2, $order ) = @_;
+265-
+266-	my $ids1 = $self->get_ids;
+267-	my $ids2 = $list2->get_ids;
+268-
+269-	my %newids = ();
+270-	foreach( @{$ids1} ) { $newids{$_}=1; }
+271-	foreach( @{$ids2} ) { delete $newids{$_}; }
+272-	my @objectids = keys %newids;
+273-
+274-	# losing desc, although could be added later.
+275-	return EPrints::List->new(
+276-		dataset => $self->{dataset},
+277-		session => $self->{session},
+278-		order => $order,
+279-		ids=>\@objectids );
+280-}
+281-
+282-######################################################################
+283-=pod
+284-
+285-=item $new_list = $list->intersect( $list2, [$order] );
+286-
+287-Returns a new list containing only the elements which are in both this
+288-list and C<$list2>.  If C<$order> is not defined then this new list
+289-will not be in any particular order.
+290-
+291-=cut
+292-######################################################################
+293-
+294:sub intersect
+295-{
+296-	my( $self, $list2, $order ) = @_;
+297-
+298-	my $ids1 = $self->get_ids;
+299-	my $ids2 = $list2->get_ids;
+300-
+301-	my %n= ();
+302-	foreach( @{$ids1} ) { $n{$_}=1; }
+303-	my @objectids = ();
+304-	foreach( @{$ids2} ) { next unless( $n{$_} ); push @objectids, $_; }
+305-
+306-	# losing desc, although could be added later.
+307-	return EPrints::List->new(
+308-		dataset => $self->{dataset},
+309-		session => $self->{session},
+310-		order => $order,
+311-		ids=>\@objectids );
+312-}
+313-
+314-######################################################################
+315-=pod
+316-
+317-=item $list->cache
+318-
+319-Cache this list in the database.
+320-
+321-This method should not generally need to be called as caching should
+322-be managed internally.
+323-
+324-=cut
+325-######################################################################
+326-
+327-sub cache
+328-{
+329-	my( $self ) = @_;
+330-
+331-	return if( defined $self->{cache_id} );
+332-
+333-	if( $self->_matches_none && !$self->{keep_cache} )
+334-	
+335-	{
+336-		# not worth caching zero in a temp table!
+337-		return;
+338-	}
+339-
+340-#	if( defined $self->{ids} && scalar @{$self->{ids}} < 2 )
+341-#	{
+342-#		# not worth caching one item either. Can't sort one
+343-#		# item can you?
+344-#		return;
+345-#	}
+346-
+347-	my $db = $self->{session}->get_database;
+348-	if( $self->_matches_all )
+349-	{
+350-		$self->{cache_id} = $db->cache(
+351-			$self->{encoded},
+352-			$self->{dataset},
+353-			"ALL",
+354-			$self->{order} );
+355-		$self->{ids} = undef;
+356-		return;	
+357-	}
+358-
+359-	my $ids = $self->{ids};
+
+=== INSTRUMENTATION INTEGRITY ===
+Database.pm: PASS
+mysql.pm: PASS
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

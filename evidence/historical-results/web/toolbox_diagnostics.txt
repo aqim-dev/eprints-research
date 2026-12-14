@@ -1,0 +1,300 @@
+=== TOOLBOX ERROR ===
+Use of uninitialized value $order in string eq at /workspaces/eprints3.5/perl_lib/EPrints/Toolbox.pm line 319, <STDIN> line 4.
+Reference found where even-sized list expected at /workspaces/eprints3.5/perl_lib/EPrints/Search/Condition.pm line 561, <STDIN> line 4.
+
+------------------------------------------------------------------
+----------- EPrints System Error 2026-12-14T22:45:50Z ------------
+------------------------------------------------------------------
+Requires session argument
+------------------------------------------------------------------
+EPrints System Error inducing stack dump
+ at /workspaces/eprints3.5/bin/../perl_lib/EPrints.pm line 214, <STDIN> line 4.
+	EPrints::abort() called at /workspaces/eprints3.5/perl_lib/EPrints/Search/Condition.pm line 564
+	EPrints::Search::Condition::process(EPrints::Search::Condition::True=HASH(0x5622cd821ef0), EPrints::Repository=HASH(0x5622c87f28a0)) called at /workspaces/eprints3.5/perl_lib/EPrints/Toolbox.pm line 344
+	EPrints::Toolbox::_aux_tool_searchEprint("field", undef, "format", undef, "session", EPrints::Repository=HASH(0x5622c87f28a0), "filename", undef) called at /workspaces/eprints3.5/perl_lib/EPrints/Toolbox.pm line 352
+	EPrints::Toolbox::tool_idSearchEprints("field", undef, "format", undef, "session", EPrints::Repository=HASH(0x5622c87f28a0), "filename", undef) called at (eval 496) line 1
+	eval 'EPrints::Toolbox::tool_idSearchEprints( %opts )' called at bin/toolbox line 194
+
+=== TOOLBOX OUTPUT ===
+
+=== AVAILABLE TOOLBOX FUNCTIONS ===
+58:sub tool_getEprintField
+75:sub tool_getEprint
+85:sub tool_getEprintCitation
+95:sub tool_createEprint
+118:sub tool_removeEprint
+133:sub tool_modifyEprint
+160:sub tool_removeDocument
+180:sub tool_modifyDocument
+207:sub tool_getFile
+228:sub tool_addFile
+254:sub tool_removeFile
+276:sub tool_addDocument
+348:sub tool_idSearchEprints
+360:sub tool_xmlSearchEprints
+
+=== SEARCH IMPLEMENTATION ===
+	my( %opts ) = @_;
+
+	my @problems = ensure( \%opts, 'session', 'document', 'filename' );
+	return( 1, \@problems ) if( @problems );
+
+	my $content = get_data( %opts );
+
+	my $file = $opts{session}->dataset( "file" )->create_dataobj({
+		_parent => $opts{document},
+		filename => $opts{filename},
+		filesize => length($content),
+		_content => \$content,
+	});
+
+	if( !defined $file )
+	{
+		return( 1, [ "Could not write file $opts{filename}" ] );
+	}
+
+	$opts{document}->files_modified;
+
+	return( 0, "OK\n" );
+}
+
+sub tool_removeFile
+{
+	my( %opts ) = @_;
+
+	my @problems = ensure( \%opts, 'session', 'document', 'filename' );
+	return( 1, \@problems ) if( @problems );
+
+	my $file = $opts{document}->get_stored_file( $opts{filename} );
+
+	if( !defined $file )
+	{
+		return( 1, [ "File $opts{filename} not found." ] );
+	}
+
+	if( !$file->remove() )
+	{
+		return( 1, [ "Could not remove $opts{filename}." ] );
+	}
+
+	return( 0, "OK" );
+}
+
+sub tool_addDocument
+{
+	my( %opts ) = @_;
+
+	my @problems = ensure( \%opts, 'session', 'eprint' );
+	return( 1, \@problems ) if( @problems );
+
+	my $data = get_data( %opts );
+	my $xml = EPrints::XML::parse_xml_string( $data );
+	if( !defined $xml ) { return( 1, [ "Failed to parse XML" ] ); }
+
+	my $plugin = $opts{session}->plugin( "Import::XML" );
+	my $ds = $opts{session}->get_repository->get_dataset( "document" );
+	my $epdata = $plugin->xml_to_epdata( $ds, $xml->getDocumentElement );
+
+	$epdata->{eprintid} = $opts{eprint}->get_id;
+	my $document = EPrints::DataObj::Document->create_from_data( $opts{session}, $epdata, $ds );
+
+	if( !defined $document )
+	{
+		return( 1, [ "Could not add document." ] );
+	}
+
+	$opts{eprint}->generate_static;
+		
+	return( 0, $document->get_id."\n" );
+}
+
+
+sub _aux_tool_searchEprint
+{
+	my( %opts ) = @_;
+
+	my @problems = ensure( \%opts, 'session' );
+	return( 1, \@problems ) if( @problems );
+
+	my $data = get_data( %opts );
+	my $xml = EPrints::XML::parse_xml_string( $data );
+	if( !defined $xml ) { return( 1, [ "Failed to parse XML" ] ); }
+
+	my @kids = $xml->documentElement->getChildNodes;
+
+	my $order = $xml->documentElement->getAttribute( "order" );
+	$order = undef if $order eq "";
+
+	my $condition_top = undef;
+	foreach my $kid ( @kids )
+	{
+		next unless( EPrints::XML::is_dom( $kid, "Element" ) );
+		my $nodename = $kid->nodeName();
+		if( defined $condition_top )
+		{
+			return( 1, [ "Second search element: $nodename in <search> (there can be only one)" ] );
+		}
+		$condition_top = $kid;
+	}
+
+	if( !defined $condition_top )
+	{
+		return( 1, [ "No nodes found inside <search> (there must be only one)" ] );	
+	}
+	my $dataset = $opts{session}->get_repository->get_dataset( 'eprint' ); 
+	my( $conditions, $error ) = xml_to_conditions( $opts{session}, $dataset, $condition_top );
+	if( defined $error )
+	{
+		return( 1, [ $error ] );
+	}
+
+	return( 0, $conditions->process( $opts{session} ), $order );
+}
+	
+
+sub tool_idSearchEprints
+{
+	my( %opts ) = @_;
+
+	my( $rc, $value, $order ) = _aux_tool_searchEprint( %opts );
+
+	if( $rc ) { return( $rc, $value ); }
+
+	return( 0, join( "\n", @{$value} )."\n" );
+}
+
+
+sub tool_xmlSearchEprints
+{
+	my( %opts ) = @_;
+
+	my( $rc, $value, $order ) = _aux_tool_searchEprint( %opts );
+
+	if( $rc ) { return( $rc, $value ); }
+
+	my $dataset = $opts{session}->get_repository->get_dataset( 'eprint' ); 
+	my $list = EPrints::List->new( 
+		session => $opts{session},
+		dataset => $dataset,
+		ids => $value,
+		keep_cache=>1,
+		order => $order );
+
+	my $plugin = $opts{session}->plugin( "Export::XML" );
+
+	return( 0, $plugin->output_list( list=>$list ) );
+}
+
+
+sub xml_to_conditions
+{
+	my( $session, $dataset, $xml ) = @_;
+
+
+=== TOOLBOX DOCUMENTATION ===
+#!/usr/bin/perl -w
+
+use FindBin;
+use lib "$FindBin::Bin/../perl_lib";
+
+######################################################################
+#
+#
+######################################################################
+
+=pod
+
+=head1 NAME
+
+B<toolbox> - EPrints Toolbox
+
+=head1 SYNOPSIS
+
+B<toolbox> I<repository_id> [B<options>] getEprint --eprint B<eprintid>
+
+B<toolbox> I<repository_id> [B<options>] getEprintField --eprint B<eprintid> --field B<fieldname>
+
+B<toolbox> I<repository_id> [B<options>] createEprint < B<data>
+
+B<toolbox> I<repository_id> [B<options>] modifyEprint --eprint B<eprintid> < B<data>
+
+B<toolbox> I<repository_id> [B<options>] removeEprint --eprint B<eprintid>
+
+B<toolbox> I<repository_id> [B<options>] addDocument --eprint B<eprintid> < B<data>
+
+B<toolbox> I<repository_id> [B<options>] modifyDocument --document B<documentid> < B<data>
+
+B<toolbox> I<repository_id> [B<options>] removeDocument --document B<documentid>
+
+B<toolbox> I<repository_id> [B<options>] getFile --document B<documentid> --filename B<filename>
+
+B<toolbox> I<repository_id> [B<options>] addFile --document B<documentid> --filename B<filename> < B<data>
+
+B<toolbox> I<repository_id> [B<options>] removeFile --document B<documentid> --filename B<filename>
+
+B<toolbox> I<repository_id> [B<options>] idSearchEprints < B<data>
+
+B<toolbox> I<repository_id> [B<options>] xmlSearchEprints < B<data>
+
+=head1 DESCRIPTION
+
+This command provides some remote access to read and write to the EPrints repository. Be careful, there are no safety checks!
+
+=head1 ARGUMENTS
+
+=over 8
+
+=item I<repository_id> 
+
+The ID of the EPrint repository to use.
+
+=back
+
+=head1 OPTIONS
+
+=over 8
+
+=item B<--help>
+
+Print a brief help message and exit.
+
+=item B<--man>
+
+Print the full manual page and then exit.
+
+=item B<--quiet>
+
+Be vewwy vewwy quiet. This option will suppress all output unless an error occurs.
+
+=item B<--verbose>
+
+Explain in detail what is going on.
+May be repeated for greater effect.
+
+Shows why a plugin is disabled.
+
+=item B<--version>
+
+Output version information and exit.
+
+=back   
+
+
+
+=cut
+
+
+use Getopt::Long;
+use Pod::Usage;
+use strict;
+
+use EPrints;
+use EPrints::Toolbox;
+
+my $version = 0;
+
+=== INSTRUMENTATION INTEGRITY ===
+Database.pm: PASS
+mysql.pm: PASS
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

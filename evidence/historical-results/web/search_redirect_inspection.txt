@@ -1,0 +1,350 @@
+=== SIMPLE SEARCH WITH REDIRECTS ===
+HTTP: 200
+Time: 0.198499s
+Redirects: 1
+Final URL: http://epbench.localhost:8080/cgi/search/simple?q=Benchmark
+Size: 31078 bytes
+
+=== REDIRECT CHAIN ===
+HTTP/1.1 302 Found
+Location: /cgi/search/simple?q=Benchmark
+HTTP/1.1 200 OK
+
+=== SEARCH PAGE TITLE ===
+    <title>Item matches "Benchmark" - EPrints Performance Benchmark</title>
+
+=== MATCHING PUBLICATIONS ===
+Benchmark Research Publication 00001
+Benchmark Research Publication 00002
+Benchmark Research Publication 00003
+Benchmark Research Publication 00004
+Benchmark Research Publication 00005
+Benchmark Research Publication 00006
+Benchmark Research Publication 00007
+Benchmark Research Publication 00008
+
+=== UNIQUE MATCHING TITLES ===
+8
+
+=== SEARCH FORM PARAMETERS ===
+name="Generator"
+name="_action_export_redir"
+name="_action_search"
+name="cache"
+name="dataset"
+name="exp"
+name="order"
+name="output"
+name="screen"
+name="viewport"
+
+=== SEARCH ENGINE IMPLEMENTATION ===
+1075:sub perform_search
+1076-{
+1077-	my( $self ) = @_;
+1078-
+1079-	$self->{error} = undef;
+1080-
+1081-	# cjg hmmm check cache still exists?
+1082-	if( defined $self->{cache_id} )
+1083-	{
+1084-		return EPrints::List->new(
+1085-			session => $self->{session},
+1086-			dataset => $self->{dataset},
+1087-			encoded => $self->serialise,
+1088-			cache_id => $self->{cache_id},
+1089-			searchexp => $self,
+1090-			order => $self->{custom_order},
+1091-		);
+1092-	}
+1093-
+1094-
+1095-	# print STDERR $self->get_conditions->describe."\n\n";
+1096-
+1097-	my $cachemap;
+1098-
+1099-	if( $self->{keep_cache} )
+1100-	{
+1101-		my $userid = $self->{session}->current_user;
+1102-		$userid = $userid->get_id if defined $userid;
+1103-
+1104-		$cachemap = $self->{session}->get_repository->get_dataset( "cachemap" )->create_object( $self->{session}, {
+1105-			lastused => time(),
+1106-			userid => $userid,
+1107-			searchexp => $self->serialise,
+1108-			oneshot => "TRUE",
+1109-		} );
+1110-		$cachemap->create_sql_table( $self->{dataset} );
+1111-	}
+1112-
+1113-	my $unsorted_matches = $self->get_conditions->process(
+1114-		session => $self->{session},
+1115-		cachemap => $cachemap,
+1116-		order => $self->{custom_order},
+1117-		dataset => $self->{dataset},
+1118-		limit => $self->{limit},
+1119-		offset => $self->{offset},
+1120-	);
+1121-
+1122-	my $results = EPrints::List->new(
+1123-		session => $self->{session},
+1124-		dataset => $self->{dataset},
+1125-		encoded => $self->serialise,
+1126-		keep_cache => $self->{keep_cache},
+1127-		ids => $unsorted_matches,
+1128-		cache_id => (defined $cachemap ? $cachemap->get_uuid : undef ),
+1129-		searchexp => $self,
+1130-		order => $self->{custom_order},
+1131-	);
+1132-
+1133-	$self->{cache_id} = $results->get_cache_id;
+1134-
+1135-	return $results;
+1136-}
+1137-
+1138-=item $ids_map = $searchexp->perform_distinctby( $fields )
+1139-
+1140-Perform a DISTINCT on $fields to find all unique ids by value.
+1141-
+1142-=cut
+1143-
+1144-sub perform_distinctby
+1145-{
+1146-	my( $self, $fields ) = @_;
+1147-
+1148-	# we don't do any caching of DISTINCT BY
+1149-	return $self->get_conditions->process_distinctby(
+1150-			session => $self->{session},
+1151-			dataset => $self->{dataset},
+1152-			fields => $fields,
+1153-		);
+1154-}
+1155-
+1156-=item ($values, $counts) = $searchexp->perform_groupby( $field )
+1157-
+1158-Perform a SQL GROUP BY on $field based on the current search parameters.
+1159-
+1160-Returns two array references, one containing a list of unique values and one a list of counts for each value.
+1161-
+1162-=cut
+1163-
+1164-sub perform_groupby
+1165-{
+1166-	my( $self, $field ) = @_;
+1167-
+1168-	# we don't do any caching of GROUP BY
+1169-	return $self->get_conditions->process_groupby(
+1170-			session => $self->{session},
+1171-			dataset => $self->{dataset},
+1172-			field => $field,
+1173-		);
+1174-}
+1175-
+1176-
+1177-
+1178-
+1179-
+1180-######################################################################
+1181-# Legacy functions which daisy chain to the results object
+1182-# All deprecated.
+1183-######################################################################
+1184-
+1185-sub cache_results
+1186-{
+1187-	my( $self ) = @_;
+1188-
+1189-	EPrints->deprecated();
+1190-}
+1191-
+1192-sub dispose
+1193-{
+1194-	my( $self ) = @_;
+1195-
+1196-	EPrints->deprecated();
+1197-}
+1198-
+1199-sub count
+1200-{
+1201-	my( $self ) = @_;
+1202-
+1203-	EPrints->deprecated();
+1204-
+1205-	# don't create a cachemap object
+1206-	local $self->{keep_cache} = 0;
+1207-
+1208-	return $self->perform_search->count;
+1209-}
+1210-
+1211-sub get_records
+1212-{
+1213-	my( $self , $offset , $count ) = @_;
+1214-
+1215-	EPrints->deprecated();
+1216-
+1217-	return $self->perform_search->slice( $offset, $count );
+1218-}
+1219-
+1220-sub get_ids
+1221-{
+1222-	my( $self , $offset , $count ) = @_;
+1223-
+1224-	EPrints->deprecated();
+1225-
+1226-	return $self->perform_search->ids( $offset, $count );
+1227-}
+1228-
+1229-sub map
+1230-{
+1231-	my( $self, $function, $info ) = @_;
+1232-
+1233-	EPrints->deprecated();
+1234-
+1235-	return $self->perform_search->map( $function, $info );
+
+=== SEARCH LIST CONSTRUCTION ===
+
+
+######################################################################
+=for InternalDoc
+
+=item @search_fields = $searchexp->get_set_searchfields
+
+Return the searchfields belonging to this search expression which
+have a value set.
+
+=cut
+######################################################################
+
+sub get_set_searchfields
+{
+	my( $self ) = @_;
+
+	my @set_fields = ();
+	foreach my $sf ( $self->get_searchfields )
+	{
+		next unless( $sf->is_set() );
+		push @set_fields , $sf;
+	}
+	return @set_fields;
+}
+
+######################################################################
+=for InternalDoc
+
+=item $cache_id = $searchexp->get_cache_id
+
+Return the ID of the cache containing the results of this search,
+if known.
+
+=cut
+######################################################################
+
+sub get_cache_id
+{
+	my( $self ) = @_;
+
+	return $self->{cache_id};
+}
+
+######################################################################
+=pod
+
+=item $results = $searchexp->perform_search
+
+Execute this search and return a L<EPrints::List> object
+representing the results.
+
+=cut
+######################################################################
+
+sub perform_search
+{
+	my( $self ) = @_;
+
+	$self->{error} = undef;
+
+	# cjg hmmm check cache still exists?
+	if( defined $self->{cache_id} )
+	{
+		return EPrints::List->new(
+			session => $self->{session},
+			dataset => $self->{dataset},
+			encoded => $self->serialise,
+			cache_id => $self->{cache_id},
+			searchexp => $self,
+			order => $self->{custom_order},
+		);
+	}
+
+
+	# print STDERR $self->get_conditions->describe."\n\n";
+
+	my $cachemap;
+
+	if( $self->{keep_cache} )
+	{
+		my $userid = $self->{session}->current_user;
+		$userid = $userid->get_id if defined $userid;
+
+		$cachemap = $self->{session}->get_repository->get_dataset( "cachemap" )->create_object( $self->{session}, {
+			lastused => time(),
+			userid => $userid,
+			searchexp => $self->serialise,
+			oneshot => "TRUE",
+		} );
+		$cachemap->create_sql_table( $self->{dataset} );
+	}
+
+	my $unsorted_matches = $self->get_conditions->process(
+		session => $self->{session},
+		cachemap => $cachemap,
+		order => $self->{custom_order},
+		dataset => $self->{dataset},
+		limit => $self->{limit},
+		offset => $self->{offset},
+	);
+
+	my $results = EPrints::List->new(
+		session => $self->{session},
+		dataset => $self->{dataset},
+		encoded => $self->serialise,
+		keep_cache => $self->{keep_cache},
+		ids => $unsorted_matches,
+		cache_id => (defined $cachemap ? $cachemap->get_uuid : undef ),
+		searchexp => $self,
+		order => $self->{custom_order},
+	);
+
+	$self->{cache_id} = $results->get_cache_id;
+
+	return $results;
+}
+
+=item $ids_map = $searchexp->perform_distinctby( $fields )
+
+Perform a DISTINCT on $fields to find all unique ids by value.
+
+=cut
+
+sub perform_distinctby
+{
+	my( $self, $fields ) = @_;
+
+	# we don't do any caching of DISTINCT BY
+	return $self->get_conditions->process_distinctby(
+			session => $self->{session},
+			dataset => $self->{dataset},
+			fields => $fields,
+		);
+}
+
+=item ($values, $counts) = $searchexp->perform_groupby( $field )
+
+Perform a SQL GROUP BY on $field based on the current search parameters.
+
+Returns two array references, one containing a list of unique values and one a list of counts for each value.
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK
+?? id
+?? perform_search

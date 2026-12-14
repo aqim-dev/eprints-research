@@ -1,0 +1,185 @@
+# Repository: epbench
+# Database: epbench
+# Version: 10.11.14-MariaDB-0ubuntu0.24.04.1
+ok 1 - InnoDB/basic/1 insertion
+ok 2 - InnoDB/basic/1 row count
+ok 3 - InnoDB/basic/1 Unicode round trip
+ok 4 - InnoDB/basic/1 exact UTF-8 bytes
+ok 5 - InnoDB/basic/1 cleanup
+ok 6 - InnoDB/basic/499 insertion
+ok 7 - InnoDB/basic/499 row count
+not ok 8 - InnoDB/basic/499 Unicode round trip
+#   Failed test 'InnoDB/basic/499 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 9 - InnoDB/basic/499 exact UTF-8 bytes
+ok 10 - InnoDB/basic/499 cleanup
+ok 11 - InnoDB/basic/500 insertion
+ok 12 - InnoDB/basic/500 row count
+not ok 13 - InnoDB/basic/500 Unicode round trip
+#   Failed test 'InnoDB/basic/500 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 14 - InnoDB/basic/500 exact UTF-8 bytes
+ok 15 - InnoDB/basic/500 cleanup
+ok 16 - InnoDB/basic/501 insertion
+ok 17 - InnoDB/basic/501 row count
+not ok 18 - InnoDB/basic/501 Unicode round trip
+#   Failed test 'InnoDB/basic/501 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 19 - InnoDB/basic/501 exact UTF-8 bytes
+ok 20 - InnoDB/basic/501 cleanup
+ok 21 - InnoDB/basic/2834 insertion
+ok 22 - InnoDB/basic/2834 row count
+not ok 23 - InnoDB/basic/2834 Unicode round trip
+#   Failed test 'InnoDB/basic/2834 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 24 - InnoDB/basic/2834 exact UTF-8 bytes
+ok 25 - InnoDB/basic/2834 cleanup
+ok 26 - InnoDB/extended/1 insertion
+ok 27 - InnoDB/extended/1 row count
+ok 28 - InnoDB/extended/1 Unicode round trip
+ok 29 - InnoDB/extended/1 exact UTF-8 bytes
+ok 30 - InnoDB/extended/1 cleanup
+ok 31 - InnoDB/extended/499 insertion
+ok 32 - InnoDB/extended/499 row count
+not ok 33 - InnoDB/extended/499 Unicode round trip
+#   Failed test 'InnoDB/extended/499 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 34 - InnoDB/extended/499 exact UTF-8 bytes
+ok 35 - InnoDB/extended/499 cleanup
+ok 36 - InnoDB/extended/500 insertion
+ok 37 - InnoDB/extended/500 row count
+not ok 38 - InnoDB/extended/500 Unicode round trip
+#   Failed test 'InnoDB/extended/500 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 39 - InnoDB/extended/500 exact UTF-8 bytes
+ok 40 - InnoDB/extended/500 cleanup
+ok 41 - InnoDB/extended/501 insertion
+ok 42 - InnoDB/extended/501 row count
+not ok 43 - InnoDB/extended/501 Unicode round trip
+#   Failed test 'InnoDB/extended/501 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 44 - InnoDB/extended/501 exact UTF-8 bytes
+ok 45 - InnoDB/extended/501 cleanup
+ok 46 - InnoDB/extended/2834 insertion
+ok 47 - InnoDB/extended/2834 row count
+not ok 48 - InnoDB/extended/2834 Unicode round trip
+#   Failed test 'InnoDB/extended/2834 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 49 - InnoDB/extended/2834 exact UTF-8 bytes
+ok 50 - InnoDB/extended/2834 cleanup
+ok 51 - MyISAM/basic/1 insertion
+ok 52 - MyISAM/basic/1 row count
+ok 53 - MyISAM/basic/1 Unicode round trip
+ok 54 - MyISAM/basic/1 exact UTF-8 bytes
+ok 55 - MyISAM/basic/1 cleanup
+ok 56 - MyISAM/basic/499 insertion
+ok 57 - MyISAM/basic/499 row count
+not ok 58 - MyISAM/basic/499 Unicode round trip
+#   Failed test 'MyISAM/basic/499 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 59 - MyISAM/basic/499 exact UTF-8 bytes
+ok 60 - MyISAM/basic/499 cleanup
+ok 61 - MyISAM/basic/500 insertion
+ok 62 - MyISAM/basic/500 row count
+not ok 63 - MyISAM/basic/500 Unicode round trip
+#   Failed test 'MyISAM/basic/500 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 64 - MyISAM/basic/500 exact UTF-8 bytes
+ok 65 - MyISAM/basic/500 cleanup
+ok 66 - MyISAM/basic/501 insertion
+ok 67 - MyISAM/basic/501 row count
+not ok 68 - MyISAM/basic/501 Unicode round trip
+#   Failed test 'MyISAM/basic/501 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 69 - MyISAM/basic/501 exact UTF-8 bytes
+ok 70 - MyISAM/basic/501 cleanup
+ok 71 - MyISAM/basic/2834 insertion
+ok 72 - MyISAM/basic/2834 row count
+not ok 73 - MyISAM/basic/2834 Unicode round trip
+#   Failed test 'MyISAM/basic/2834 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 74 - MyISAM/basic/2834 exact UTF-8 bytes
+ok 75 - MyISAM/basic/2834 cleanup
+ok 76 - MyISAM/extended/1 insertion
+ok 77 - MyISAM/extended/1 row count
+ok 78 - MyISAM/extended/1 Unicode round trip
+ok 79 - MyISAM/extended/1 exact UTF-8 bytes
+ok 80 - MyISAM/extended/1 cleanup
+ok 81 - MyISAM/extended/499 insertion
+ok 82 - MyISAM/extended/499 row count
+not ok 83 - MyISAM/extended/499 Unicode round trip
+#   Failed test 'MyISAM/extended/499 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 84 - MyISAM/extended/499 exact UTF-8 bytes
+ok 85 - MyISAM/extended/499 cleanup
+ok 86 - MyISAM/extended/500 insertion
+ok 87 - MyISAM/extended/500 row count
+not ok 88 - MyISAM/extended/500 Unicode round trip
+#   Failed test 'MyISAM/extended/500 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 89 - MyISAM/extended/500 exact UTF-8 bytes
+ok 90 - MyISAM/extended/500 cleanup
+ok 91 - MyISAM/extended/501 insertion
+ok 92 - MyISAM/extended/501 row count
+not ok 93 - MyISAM/extended/501 Unicode round trip
+#   Failed test 'MyISAM/extended/501 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 94 - MyISAM/extended/501 exact UTF-8 bytes
+ok 95 - MyISAM/extended/501 cleanup
+ok 96 - MyISAM/extended/2834 insertion
+ok 97 - MyISAM/extended/2834 row count
+not ok 98 - MyISAM/extended/2834 Unicode round trip
+#   Failed test 'MyISAM/extended/2834 Unicode round trip'
+#   at /workspaces/eprints-benchmark-results/test_unicode.pl line 148.
+#     Structures begin differing at:
+#          $got->[1][1] = 'ShqipÃ«ria'
+#     $expected->[1][1] = 'Shqipëria'
+ok 99 - MyISAM/extended/2834 exact UTF-8 bytes
+ok 100 - MyISAM/extended/2834 cleanup
+1..100
+# Looks like you failed 16 tests of 100.

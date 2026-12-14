@@ -1,0 +1,60 @@
+=== AUTHENTICATION RESPONSE HEADERS ===
+HTTP/1.1 401 Unauthorized
+Date: Mon, 14 Dec 2026 22:26:14 GMT
+Server: Apache/2.4.58 (Ubuntu) mod_perl/2.0.13 Perl/v5.38.2
+WWW-Authenticate: Basic realm="EPrints Performance Benchmark"
+Content-Length: 381
+Content-Type: text/html; charset=iso-8859-1
+
+
+=== LOGIN ENDPOINT ===
+HTTP/1.1 401 Unauthorized
+Date: Mon, 14 Dec 2026 22:26:14 GMT
+Server: Apache/2.4.58 (Ubuntu) mod_perl/2.0.13 Perl/v5.38.2
+WWW-Authenticate: Basic realm="EPrints Performance Benchmark"
+Content-Length: 381
+Content-Type: text/html; charset=iso-8859-1
+
+
+=== LOGIN FORM STRUCTURE ===
+<title>401 Unauthorized</title>
+
+=== INDEXING QUEUE SCHEMA ===
+Field	Type	Null	Key	Default	Extra
+eventqueueid	varchar(45)	NO	PRI		
+cleanup	varchar(5)	YES	MUL	NULL	
+priority	int(11)	YES	MUL	NULL	
+ignore_edit_lock	varchar(5)	YES	MUL	NULL	
+start_time_year	smallint(6)	YES	MUL	NULL	
+start_time_month	smallint(6)	YES		NULL	
+start_time_day	smallint(6)	YES		NULL	
+start_time_hour	smallint(6)	YES		NULL	
+start_time_minute	smallint(6)	YES		NULL	
+start_time_second	smallint(6)	YES		NULL	
+end_time_year	smallint(6)	YES	MUL	NULL	
+end_time_month	smallint(6)	YES		NULL	
+end_time_day	smallint(6)	YES		NULL	
+end_time_hour	smallint(6)	YES		NULL	
+end_time_minute	smallint(6)	YES		NULL	
+end_time_second	smallint(6)	YES		NULL	
+status	varchar(255)	YES	MUL	NULL	
+userid	int(11)	YES	MUL	NULL	
+description	longtext	YES		NULL	
+pluginid	varchar(255)	YES	MUL	NULL	
+action	varchar(255)	YES	MUL	NULL	
+params	blob	YES		NULL	
+mariadb_events
+40
+
+=== INDEXER REPOSITORY SELECTION ===
+71:=item B<--once>
+111:my $once = 0;
+119:GetOptions( 
+126:	'once' => \$once,
+141:if( scalar @ARGV > 0 && $ARGV[0] eq "debug" )
+144:	$once = 1;
+175:		foreach my $repoid ($eprints->repository_ids())
+177:			my $repo = $eprints->repository( $repoid );
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK

@@ -1,0 +1,66 @@
+
+==========================================================================================
+MARIADB_BASELINE
+==========================================================================================
+10008 | 6 | 2 | 3.05s | 3.05s | DBI::st::::execute DBI::st::execute (xsub)
+1 | 1 | 1 | 59.1ms | 3.10s | EPrints::Database::::_cache_from_LIST EPrints::Database::_cache_from_LIST
+15 | 7 | 4 | 88µs | 342µs | DBD::mysql::db::::prepare DBD::mysql::db::prepare
+7 | 6 | 1 | 59µs | 255µs | EPrints::Database::::prepare EPrints::Database::prepare
+17 | 8 | 4 | 43µs | 482µs | DBI::db::::prepare DBI::db::prepare (xsub)
+15 | 1 | 1 | 16µs | 16µs | DBD::mysql::st::::_prepare DBD::mysql::st::_prepare (xsub)
+2 | 2 | 2 | 14µs | 297µs | EPrints::Database::::execute EPrints::Database::execute
+1 | 1 | 1 | 5µs | 46µs | EPrints::Database::::prepare_select EPrints::Database::prepare_select
+2 | 2 | 1 | 4µs | 4µs | DBI::st::::finish DBI::st::finish (xsub)
+4 | 2 | 1 | 3µs | 3µs | DBI::st::::bind_param DBI::st::bind_param (xsub)
+
+Matched function rows: 10
+
+==========================================================================================
+MARIADB_OPTIMIZED
+==========================================================================================
+28 | 6 | 3 | 55.9ms | 55.9ms | DBI::st::::execute DBI::st::execute (xsub)
+1 | 1 | 1 | 1.70ms | 54.2ms | EPrints::Database::mysql::::_cache_from_LIST EPrints::Database::mysql::_cache_from_LIST
+15 | 7 | 4 | 82µs | 314µs | DBD::mysql::db::::prepare DBD::mysql::db::prepare
+7 | 6 | 2 | 53µs | 249µs | EPrints::Database::::prepare EPrints::Database::prepare
+17 | 8 | 4 | 42µs | 422µs | DBI::db::::prepare DBI::db::prepare (xsub)
+15 | 1 | 1 | 24µs | 24µs | DBD::mysql::st::::_prepare DBD::mysql::st::_prepare (xsub)
+2 | 2 | 2 | 14µs | 308µs | EPrints::Database::::execute EPrints::Database::execute
+1 | 1 | 1 | 6µs | 42µs | EPrints::Database::::prepare_select EPrints::Database::prepare_select
+2 | 2 | 1 | 4µs | 4µs | DBI::st::::finish DBI::st::finish (xsub)
+4 | 2 | 1 | 3µs | 3µs | DBI::st::::bind_param DBI::st::bind_param (xsub)
+
+Matched function rows: 10
+
+==========================================================================================
+MYSQL84_BASELINE
+==========================================================================================
+10008 | 6 | 2 | 12.7s | 12.7s | DBI::st::::execute DBI::st::execute (xsub)
+1 | 1 | 1 | 74.0ms | 12.8s | EPrints::Database::::_cache_from_LIST EPrints::Database::_cache_from_LIST
+15 | 7 | 4 | 99µs | 386µs | DBD::mysql::db::::prepare DBD::mysql::db::prepare
+7 | 6 | 1 | 61µs | 307µs | EPrints::Database::::prepare EPrints::Database::prepare
+17 | 8 | 4 | 50µs | 527µs | DBI::db::::prepare DBI::db::prepare (xsub)
+2 | 2 | 2 | 24µs | 928µs | EPrints::Database::::execute EPrints::Database::execute
+15 | 1 | 1 | 21µs | 21µs | DBD::mysql::st::::_prepare DBD::mysql::st::_prepare (xsub)
+1 | 1 | 1 | 6µs | 43µs | EPrints::Database::::prepare_select EPrints::Database::prepare_select
+4 | 2 | 1 | 5µs | 5µs | DBI::st::::bind_param DBI::st::bind_param (xsub)
+2 | 2 | 1 | 5µs | 5µs | DBI::st::::finish DBI::st::finish (xsub)
+
+Matched function rows: 10
+
+==========================================================================================
+MYSQL84_OPTIMIZED
+==========================================================================================
+28 | 6 | 3 | 150ms | 150ms | DBI::st::::execute DBI::st::execute (xsub)
+1 | 1 | 1 | 2.04ms | 131ms | EPrints::Database::mysql::::_cache_from_LIST EPrints::Database::mysql::_cache_from_LIST
+15 | 7 | 4 | 87µs | 352µs | DBD::mysql::db::::prepare DBD::mysql::db::prepare
+7 | 6 | 2 | 61µs | 288µs | EPrints::Database::::prepare EPrints::Database::prepare
+17 | 8 | 4 | 45µs | 465µs | DBI::db::::prepare DBI::db::prepare (xsub)
+15 | 1 | 1 | 32µs | 32µs | DBD::mysql::st::::_prepare DBD::mysql::st::_prepare (xsub)
+2 | 2 | 2 | 17µs | 587µs | EPrints::Database::::execute EPrints::Database::execute
+1 | 1 | 1 | 6µs | 40µs | EPrints::Database::::prepare_select EPrints::Database::prepare_select
+2 | 2 | 1 | 3µs | 3µs | DBI::st::::finish DBI::st::finish (xsub)
+4 | 2 | 1 | 3µs | 3µs | DBI::st::::bind_param DBI::st::bind_param (xsub)
+
+Matched function rows: 10
+
+Function extraction completed.

@@ -1,0 +1,99 @@
+=== VERIFY SOURCE INTEGRITY ===
+
+=== ORIGINAL TOOLBOX BEHAVIOR ===
+idSearchEprints exit code: 1
+Use of uninitialized value $order in string eq at /workspaces/eprints3.5/perl_lib/EPrints/Toolbox.pm line 319, <STDIN> line 1.
+Reference found where even-sized list expected at /workspaces/eprints3.5/perl_lib/EPrints/Search/Condition.pm line 561, <STDIN> line 1.
+
+------------------------------------------------------------------
+----------- EPrints System Error 2026-12-14T23:13:36Z ------------
+------------------------------------------------------------------
+Requires session argument
+------------------------------------------------------------------
+EPrints System Error inducing stack dump
+ at /workspaces/eprints3.5/bin/../perl_lib/EPrints.pm line 214, <STDIN> line 1.
+	EPrints::abort() called at /workspaces/eprints3.5/perl_lib/EPrints/Search/Condition.pm line 564
+	EPrints::Search::Condition::process(EPrints::Search::Condition::True=HASH(0x5f93f98aca78), EPrints::Repository=HASH(0x5f93f4c405f0)) called at /workspaces/eprints3.5/perl_lib/EPrints/Toolbox.pm line 344
+	EPrints::Toolbox::_aux_tool_searchEprint("session", EPrints::Repository=HASH(0x5f93f4c405f0), "format", undef, "filename", undef, "field", undef) called at /workspaces/eprints3.5/perl_lib/EPrints/Toolbox.pm line 352
+	EPrints::Toolbox::tool_idSearchEprints("session", EPrints::Repository=HASH(0x5f93f4c405f0), "filename", undef, "format", undef, "field", undef) called at (eval 496) line 1
+	eval 'EPrints::Toolbox::tool_idSearchEprints( %opts )' called at bin/toolbox line 194
+xmlSearchEprints exit code: 1
+Use of uninitialized value $order in string eq at /workspaces/eprints3.5/perl_lib/EPrints/Toolbox.pm line 319, <STDIN> line 1.
+Reference found where even-sized list expected at /workspaces/eprints3.5/perl_lib/EPrints/Search/Condition.pm line 561, <STDIN> line 1.
+
+------------------------------------------------------------------
+----------- EPrints System Error 2026-12-14T23:13:36Z ------------
+------------------------------------------------------------------
+Requires session argument
+------------------------------------------------------------------
+EPrints System Error inducing stack dump
+ at /workspaces/eprints3.5/bin/../perl_lib/EPrints.pm line 214, <STDIN> line 1.
+	EPrints::abort() called at /workspaces/eprints3.5/perl_lib/EPrints/Search/Condition.pm line 564
+	EPrints::Search::Condition::process(EPrints::Search::Condition::True=HASH(0x6510d1d252b8), EPrints::Repository=HASH(0x6510ccce57b8)) called at /workspaces/eprints3.5/perl_lib/EPrints/Toolbox.pm line 344
+	EPrints::Toolbox::_aux_tool_searchEprint("format", undef, "session", EPrints::Repository=HASH(0x6510ccce57b8), "filename", undef, "field", undef) called at /workspaces/eprints3.5/perl_lib/EPrints/Toolbox.pm line 364
+	EPrints::Toolbox::tool_xmlSearchEprints("format", undef, "session", EPrints::Repository=HASH(0x6510ccce57b8), "field", undef, "filename", undef) called at (eval 496) line 1
+	eval 'EPrints::Toolbox::tool_xmlSearchEprints( %opts )' called at bin/toolbox line 194
+
+=== ACTIVATE TOOLBOX FIX ===
+perl_lib/EPrints/Toolbox.pm syntax OK
+
+=== FUNCTIONAL TESTS ===
+Testing all
+Testing archive
+Testing buffer
+Testing empty
+Testing empty_order
+Testing inbox
+
+=== ORDERING WITH ORIGINAL LIST ===
+
+=== ACTIVATE LIST ORDERING FIX ===
+perl_lib/EPrints/List.pm syntax OK
+
+=== RESTORE ORIGINAL SOURCES ===
+PASS: Original sources restored
+
+=== ANALYZE FUNCTIONAL RESULTS ===
+all             idSearchEprints      PASS [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+all             xmlSearchEprints     PASS [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+archive         idSearchEprints      PASS [1, 2, 3, 4, 5, 6, 7, 8]
+archive         xmlSearchEprints     PASS [1, 2, 3, 4, 5, 6, 7, 8]
+buffer          idSearchEprints      PASS [10]
+buffer          xmlSearchEprints     PASS [10]
+empty           idSearchEprints      PASS []
+empty           xmlSearchEprints     PASS []
+empty_order     idSearchEprints      PASS [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+empty_order     xmlSearchEprints     PASS [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+inbox           idSearchEprints      PASS [9]
+inbox           xmlSearchEprints     PASS [9]
+
+Functional assertions: 12/12
+Failed: 0
+
+=== ORDERING COMPARISON ===
+
+ascending
+Expected: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+Original: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+Fixed:    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+Original: PASS
+Fixed:    PASS
+
+descending
+Expected: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+Original: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+Fixed:    [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+Original: FAIL
+Fixed:    PASS
+
+Corrected ordering: 2/2
+
+=== CHECK CORRECTED TOOLBOX LOGS ===
+PASS: No known Toolbox errors
+
+PASS: All corrected Toolbox tests
+
+=== FINAL SOURCE INTEGRITY ===
+PASS: All four source files verified
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

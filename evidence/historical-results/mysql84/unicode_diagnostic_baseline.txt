@@ -1,0 +1,47 @@
+DBD::mysql::st execute failed: Incorrect string value: '\xEBria' for column 'subjectid' at row 1 at /workspaces/eprints3.5/perl_lib/EPrints/Database.pm line 2169.
+Use of uninitialized value in printf at /workspaces/eprints-benchmark-results/diagnose_unicode.pl line 52.
+Use of uninitialized value $value in split at /workspaces/eprints-benchmark-results/diagnose_unicode.pl line 56.
+Use of uninitialized value $actual in string eq at /workspaces/eprints-benchmark-results/diagnose_unicode.pl line 70.
+Use of uninitialized value in subroutine entry at /workspaces/eprints-benchmark-results/diagnose_unicode.pl line 75.
+
+=== IDENTIFIER 1 ===
+Expected UTF8 flag: OFF
+Expected length: 9
+Expected code points: U+0053 U+0068 U+0071 U+0069 U+0070 U+00EB U+0072 U+0069 U+0061
+Retrieved UTF8 flag: OFF
+Retrieved length: 12
+Retrieved code points: U+00D0 U+00A4 U+00D0 U+00B8 U+00D0 U+00B7 U+00D0 U+00B8 U+00D0 U+00BA U+00D0 U+00B0
+Direct comparison: FAIL
+Decode status: PASS
+Decoded UTF8 flag: ON
+Decoded length: 6
+Decoded code points: U+0424 U+0438 U+0437 U+0438 U+043A U+0430
+Decoded comparison: FAIL
+
+=== IDENTIFIER 2 ===
+Expected UTF8 flag: ON
+Expected length: 6
+Expected code points: U+0424 U+0438 U+0437 U+0438 U+043A U+0430
+Retrieved UTF8 flag: OFF
+Retrieved length: 4
+Retrieved code points: U+00F0 U+009F U+009A U+0080
+Direct comparison: FAIL
+Decode status: PASS
+Decoded UTF8 flag: ON
+Decoded length: 1
+Decoded code points: U+1F680
+Decoded comparison: FAIL
+
+=== IDENTIFIER 3 ===
+Expected UTF8 flag: ON
+Expected length: 1
+Expected code points: U+1F680
+Retrieved UTF8 flag: OFF
+Retrieved length: 0
+Retrieved code points: 
+Direct comparison: FAIL
+Decode status: PASS
+Decoded UTF8 flag: OFF
+Decoded length: 0
+Decoded code points: 
+Decoded comparison: FAIL

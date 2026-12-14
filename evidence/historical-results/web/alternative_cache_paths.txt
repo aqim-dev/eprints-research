@@ -1,0 +1,81 @@
+=== NEW CACHE CONTENTS ===
+records
+8
+Field	Type	Null	Key	Default	Extra
+pos	int(11)	NO	PRI	0	
+eprintid	int(11)	YES		NULL	
+
+=== CACHE POPULATION REFERENCES ===
+perl_lib/EPrints/DataObj/Cachemap.pm:265:		my $count = $repo->database->count_table( $dataset->get_sql_table_name );
+perl_lib/EPrints/DataObj/Cachemap.pm:324:	my $table = $self->get_sql_table_name;
+perl_lib/EPrints/DataObj/Cachemap.pm:336:=item $sql_name = $cachemap->get_sql_table_name
+perl_lib/EPrints/DataObj/Cachemap.pm:343:sub get_sql_table_name
+perl_lib/EPrints/DataObj/Cachemap.pm:367:	my $cache_table = $self->get_sql_table_name;
+perl_lib/EPrints/Database/Oracle.pm:691:	my $table = $dataset->get_sql_table_name;
+perl_lib/EPrints/Database/Pg.pm:438:	my $cache_table  = $cachemap->get_sql_table_name;
+perl_lib/EPrints/Database/mysql.pm:193:	my $table = $counter_ds->get_sql_table_name;
+perl_lib/EPrints/Database/mysql.pm:364:	my $table = $counter_ds->get_sql_table_name;
+perl_lib/EPrints/Database/mysql.pm:387:	my $table = $ds->get_sql_table_name;
+perl_lib/EPrints/Database/mysql.pm:424:	my $sql = "UPDATE ".$ds->get_sql_table_name()." SET counter="
+perl_lib/EPrints/Database/mysql.pm:448:	my $sql = "UPDATE ".$ds->get_sql_table_name()." ";
+perl_lib/EPrints/Database/mysql.pm:459:	my $cache_table  = $cachemap->get_sql_table_name;
+perl_lib/EPrints/Database/mysql.pm:768:	my $table = $field->dataset->get_sql_table_name;
+perl_lib/EPrints/Database/mysql.pm:906:		$cachemap->get_sql_table_name
+perl_lib/EPrints/Search/Condition.pm:246:	return $self->{field}->{dataset}->get_sql_table_name();
+perl_lib/EPrints/Search/Condition.pm:366:		$ov_table = $dataset->get_sql_table_name();
+perl_lib/EPrints/Search/Condition.pm:377:		$distinctby_table = $dataset->get_sql_table_name;
+perl_lib/EPrints/Search/Condition.pm:398:		$groupby_table = $dataset->get_sql_table_name;
+perl_lib/EPrints/Search/Condition.pm:402:		$sql .= ", COUNT(DISTINCT ".$db->quote_identifier( $dataset->get_sql_table_name, $key_field->get_sql_name ).")";
+perl_lib/EPrints/Search/Condition.pm:410:		$sql .= ", COUNT(DISTINCT ".$db->quote_identifier( $dataset->get_sql_table_name, $key_field->get_sql_name ).")";
+perl_lib/EPrints/Search/Condition.pm:421:		$sql .= "SELECT ".$db->quote_identifier( $dataset->get_sql_table_name, $key_field->get_sql_name );
+perl_lib/EPrints/Search/Condition.pm:429:	$sql .= " FROM ".$db->quote_identifier( $dataset->get_sql_table_name );
+perl_lib/EPrints/Search/Condition.pm:434:		$sql .= " ON ".$db->quote_identifier( $dataset->get_sql_table_name, $key_field->get_sql_name )."=".$db->quote_identifier( $ov_table, $key_field->get_sql_name );
+perl_lib/EPrints/Search/Condition.pm:474:					$db->quote_identifier( $dataset->get_sql_table_name, $key_field->get_sql_name )."=".$db->quote_identifier( $join->{alias}, $join->{key} );
+perl_lib/EPrints/Search/Condition.pm:481:#			my $main_alias = $i++ . "_" . $dataset->get_sql_table_name;
+perl_lib/EPrints/Search/Condition.pm:483:#			$sql .= $db->quote_identifier( $dataset->get_sql_table_name );
+perl_lib/EPrints/Search/Condition.pm:491:#				$db->quote_identifier( $dataset->get_sql_table_name, $key_field->get_sql_name )."=".$db->quote_identifier( $main_alias, $key_field->get_sql_name );
+perl_lib/EPrints/Search/Condition.pm:512:			$sql .= " GROUP BY ".$db->quote_identifier( $dataset->get_sql_table_name, $key_field->get_sql_name );
+perl_lib/EPrints/Search/Condition.pm:580:		my $cache_table = $cachemap->get_sql_table_name;
+perl_lib/EPrints/Search/Condition.pm:648:	my $table = $dataset->get_sql_table_name;
+perl_lib/EPrints/Search/Condition/And.pm:75:		if( !defined $table || $table eq $dataset->get_sql_table_name )
+perl_lib/EPrints/Search/Condition/Comparison.pm:173:	if( $self->table eq $opts{dataset}->get_sql_table_name )
+perl_lib/EPrints/Search/Condition/Comparison.pm:323:	my $left_table = $source->get_sql_table_name;
+perl_lib/EPrints/Search/Condition/Comparison.pm:329:		my $main_table = $source->get_sql_table_name;
+perl_lib/EPrints/Search/Condition/Comparison.pm:346:	my $right_table = $target->get_sql_table_name;
+perl_lib/EPrints/Search/Condition/Comparison.pm:352:		my $main_table = $target->get_sql_table_name;
+perl_lib/EPrints/Search/Condition/InSubject.pm:66:		my $main_table = $opts{dataset}->get_sql_table_name;
+perl_lib/EPrints/Search/Condition/InSubject.pm:79:			logic => $db->quote_identifier( $opts{dataset}->get_sql_table_name, $key_field->get_sql_name )."=".$db->quote_identifier( $alias, $key_field->get_sql_name ),
+perl_lib/EPrints/Search/Condition/Index.pm:90:			logic => $db->quote_identifier( $opts{dataset}->get_sql_table_name, $key_field->get_sql_name )."=".$db->quote_identifier( "$prefix$table", $key_field->get_sql_name ),
+
+=== SEARCH CACHE REFERENCES ===
+perl_lib/EPrints/Search/Condition.pm:571:	my $cachemap = delete $opts{cachemap};
+perl_lib/EPrints/Search/Condition.pm:577:	if( defined $cachemap )
+perl_lib/EPrints/Search/Condition.pm:580:		my $cache_table = $cachemap->get_sql_table_name;
+perl_lib/EPrints/Search/Condition.pm:583:		$db->_cache_from_SELECT( $cachemap, $dataset, $sql );
+
+=== DIRECT INSERT REFERENCES ===
+
+=== AVAILABLE CACHE FUNCTIONS ===
+perl_lib/EPrints/Database.pm:2029:sub cache_exp
+perl_lib/EPrints/Database.pm:2069:sub cache
+perl_lib/EPrints/Database.pm:2127:sub cache_table
+perl_lib/EPrints/Database.pm:2149:sub cache_userid
+perl_lib/EPrints/Database.pm:2159:sub _cache_from_LIST
+perl_lib/EPrints/Database.pm:2176:sub _cache_from_TABLE
+perl_lib/EPrints/Database.pm:2241:sub _cache_from_SELECT
+perl_lib/EPrints/Database.pm:2274:sub get_cachemap
+perl_lib/EPrints/Database.pm:2351:sub drop_cache
+perl_lib/EPrints/Database.pm:2380:sub from_cache
+perl_lib/EPrints/Database.pm:2439:sub drop_orphan_cache_tables
+perl_lib/EPrints/Database.pm:2507:sub get_cache_ids
+perl_lib/EPrints/Database/Pg.pm:434:sub _cache_from_SELECT
+perl_lib/EPrints/Database/mysql.pm:455:sub _cache_from_SELECT
+perl_lib/EPrints/Database/mysql.pm:896:sub _cache_from_LIST
+perl_lib/EPrints/List.pm:327:sub cache
+perl_lib/EPrints/List.pm:398:sub get_cache_id
+
+=== INSTRUMENTATION INTEGRITY ===
+Database.pm: PASS
+mysql.pm: PASS
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

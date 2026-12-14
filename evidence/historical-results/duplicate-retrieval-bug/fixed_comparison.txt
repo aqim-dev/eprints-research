@@ -1,0 +1,170 @@
+=== VERIFY CURRENT SOURCES ===
+perl_lib/EPrints/List.pm: OK
+/workspaces/eprints-benchmark-results/duplicate-retrieval-bug/Database.pm.original: OK
+
+=== ACTIVATE DUPLICATE RETRIEVAL FIX ===
+
+=== SYNTAX CHECK ===
+perl_lib/EPrints/Database.pm syntax OK
+
+=== INDEPENDENT DUPLICATE RETRIEVAL TEST ===
+# Case: empty
+# Input:    []
+# Expected: []
+# Actual:   []
+ok 1 - empty: object sequence
+ok 2 - empty: object count
+# Case: single
+# Input:    [5]
+# Expected: [5]
+# Actual:   [5]
+ok 3 - single: object sequence
+ok 4 - single: object count
+# Case: unique ascending
+# Input:    [1,2,5]
+# Expected: [1,2,5]
+# Actual:   [1,2,5]
+ok 5 - unique ascending: object sequence
+ok 6 - unique ascending: object count
+# Case: unique shuffled
+# Input:    [5,2,1]
+# Expected: [5,2,1]
+# Actual:   [5,2,1]
+ok 7 - unique shuffled: object sequence
+ok 8 - unique shuffled: object count
+# Case: adjacent duplicates
+# Input:    [5,5]
+# Expected: [5,5]
+# Actual:   [5,5]
+ok 9 - adjacent duplicates: object sequence
+ok 10 - adjacent duplicates: object count
+# Case: separated duplicates
+# Input:    [5,2,5,1]
+# Expected: [5,2,5,1]
+# Actual:   [5,2,5,1]
+ok 11 - separated duplicates: object sequence
+ok 12 - separated duplicates: object count
+# Case: multiple duplicates
+# Input:    [5,2,5,2,5]
+# Expected: [5,2,5,2,5]
+# Actual:   [5,2,5,2,5]
+ok 13 - multiple duplicates: object sequence
+ok 14 - multiple duplicates: object count
+# Case: all identical
+# Input:    [5,5,5,5]
+# Expected: [5,5,5,5]
+# Actual:   [5,5,5,5]
+ok 15 - all identical: object sequence
+ok 16 - all identical: object count
+# Case: missing record
+# Input:    [5,999999,2]
+# Expected: [5,2]
+# Actual:   [5,2]
+ok 17 - missing record: object sequence
+ok 18 - missing record: object count
+# Case: duplicates and missing
+# Input:    [5,999999,5,2]
+# Expected: [5,5,2]
+# Actual:   [5,5,2]
+ok 19 - duplicates and missing: object sequence
+ok 20 - duplicates and missing: object count
+1..20
+Duplicate retrieval exit code: 0
+
+=== ACTIVATE LIST ORDERING FIX ===
+
+=== COMBINED LIST REGRESSION TEST ===
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289388 rows=10
+ok 1 - ascending: database cache order
+ok 2 - ascending: List API order
+ok 3 - ascending: record count
+ok 4 - ascending: object iteration order
+ok 5 - ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=10
+ok 6 - descending: database cache order
+ok 7 - descending: List API order
+ok 8 - descending: record count
+ok 9 - descending: object iteration order
+ok 10 - descending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=4
+ok 11 - shuffled ascending: database cache order
+ok 12 - shuffled ascending: List API order
+ok 13 - shuffled ascending: record count
+ok 14 - shuffled ascending: object iteration order
+ok 15 - shuffled ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=4
+ok 16 - shuffled descending: database cache order
+ok 17 - shuffled descending: List API order
+ok 18 - shuffled descending: record count
+ok 19 - shuffled descending: object iteration order
+ok 20 - shuffled descending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=4
+ok 21 - unordered: database cache order
+ok 22 - unordered: List API order
+ok 23 - unordered: record count
+ok 24 - unordered: object iteration order
+ok 25 - unordered: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=0
+ok 26 - empty ascending: database cache order
+ok 27 - empty ascending: List API order
+ok 28 - empty ascending: record count
+ok 29 - empty ascending: object iteration order
+ok 30 - empty ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=0
+ok 31 - empty descending: database cache order
+ok 32 - empty descending: List API order
+ok 33 - empty descending: record count
+ok 34 - empty descending: object iteration order
+ok 35 - empty descending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=1
+ok 36 - single ascending: database cache order
+ok 37 - single ascending: List API order
+ok 38 - single ascending: record count
+ok 39 - single ascending: object iteration order
+ok 40 - single ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=1
+ok 41 - single descending: database cache order
+ok 42 - single descending: List API order
+ok 43 - single descending: record count
+ok 44 - single descending: object iteration order
+ok 45 - single descending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=4
+ok 46 - duplicates ascending: database cache order
+ok 47 - duplicates ascending: List API order
+ok 48 - duplicates ascending: record count
+ok 49 - duplicates ascending: object iteration order
+ok 50 - duplicates ascending: pagination
+[EP_CACHE_TRACE] MYSQL_LIST pid=257701 time=1797289389 rows=4
+ok 51 - duplicates descending: database cache order
+ok 52 - duplicates descending: List API order
+ok 53 - duplicates descending: record count
+ok 54 - duplicates descending: object iteration order
+ok 55 - duplicates descending: pagination
+1..55
+Combined regression exit code: 0
+
+=== RESTORE ORIGINAL SOURCES ===
+perl_lib/EPrints/List.pm: OK
+PASS: Original sources restored
+
+=== FINAL TEST SUMMARY ===
+
+Duplicate retrieval
+Passed: 20
+Failed: 0
+Executed: 20/20
+
+Combined LIST regression
+Passed: 55
+Failed: 0
+Executed: 55/55
+
+=== OVERALL ===
+Passed: 75/75
+Failed: 0
+
+=== VERIFY FINAL SOURCE INTEGRITY ===
+perl_lib/EPrints/List.pm: OK
+PASS: Source integrity verified
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

@@ -1,0 +1,36 @@
+=== VERIFY ORIGINAL SOURCE ===
+perl_lib/EPrints/Toolbox.pm: OK
+
+=== ACTIVATE TEMPORARY FIX ===
+
+=== SYNTAX CHECK AS WWW-DATA ===
+perl_lib/EPrints/Toolbox.pm syntax OK
+
+=== TEST ID SEARCH ===
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+=== TEST XML EXPORT ===
+[EP_CACHE_TRACE] MYSQL_LIST pid=247995 time=1797288519 rows=10
+
+=== VERIFY RESULTS ===
+PASS: ID search returned all ten expected IDs
+PASS: XML export contains ten records
+[EP_CACHE_TRACE] MYSQL_LIST pid=247995 time=1797288519 rows=10
+PASS: Application-level LIST caching confirmed
+
+=== RESTORE ORIGINAL TOOLBOX ===
+perl_lib/EPrints/Toolbox.pm: OK
+
+=== VERIFY DATABASE INSTRUMENTATION ===
+PASS: Database instrumentation unchanged
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

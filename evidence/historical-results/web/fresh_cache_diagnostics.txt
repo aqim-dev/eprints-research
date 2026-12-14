@@ -1,0 +1,48 @@
+=== CACHEMAPS BEFORE REQUEST ===
+cachemapid	created_at	last_used	userid	oneshot	expression_length
+267	2026-12-14 17:49:02	NULL	NULL	TRUE	NULL
+552	2026-12-14 22:24:44	2026-12-14 22:24:44	NULL	TRUE	17
+554	2026-12-14 22:24:45	2026-12-14 22:24:45	NULL	TRUE	17
+556	2026-12-14 22:24:45	2026-12-14 22:24:45	NULL	TRUE	17
+557	2026-12-14 22:30:34	2026-12-14 22:30:34	NULL	TRUE	199
+558	2026-12-14 22:35:14	2026-12-14 22:35:14	NULL	TRUE	199
+
+=== EXISTING CACHE TABLES ===
+TABLE_NAME	TABLE_ROWS	ENGINE
+cache267	0	InnoDB
+cache552	8	InnoDB
+cache554	8	InnoDB
+cache556	8	InnoDB
+cache557	8	InnoDB
+cache558	8	InnoDB
+cachemap	6	InnoDB
+cachemap__ordervalues_en	0	InnoDB
+
+=== NEW SEARCH REQUEST ===
+HTTP: 200
+Size: 32215
+
+=== NEW CACHE TRACE ===
+
+=== CACHEMAPS AFTER REQUEST ===
+cachemapid	created_at	last_used	userid	oneshot	expression_length
+267	2026-12-14 17:49:02	NULL	NULL	TRUE	NULL
+552	2026-12-14 22:24:44	2026-12-14 22:24:44	NULL	TRUE	17
+554	2026-12-14 22:24:45	2026-12-14 22:24:45	NULL	TRUE	17
+556	2026-12-14 22:24:45	2026-12-14 22:24:45	NULL	TRUE	17
+557	2026-12-14 22:30:34	2026-12-14 22:30:34	NULL	TRUE	199
+558	2026-12-14 22:35:14	2026-12-14 22:35:14	NULL	TRUE	199
+560	2026-12-14 22:42:11	2026-12-14 22:42:11	NULL	TRUE	208
+
+=== SEARCH RESULTS ===
+Benchmark Research Publication 00001
+Benchmark Research Publication 00002
+Benchmark Research Publication 00003
+Benchmark Research Publication 00004
+Benchmark Research Publication 00005
+Benchmark Research Publication 00006
+Benchmark Research Publication 00007
+Benchmark Research Publication 00008
+
+=== INSTRUMENTATION INTEGRITY ===
+PASS: Instrumentation unchanged

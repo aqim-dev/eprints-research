@@ -1,0 +1,21 @@
+=== MYSQL 8.4 CONTAINER ===
+Status=running Image=mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+
+=== MYSQL LISTENING PORT ===
+LISTEN 0      4096       127.0.0.1:3307       0.0.0.0:*          
+
+=== MYSQL BENCHMARK WRAPPER ===
+-rw-rw-rw- 1 codespace codespace 830 Dec 14 17:27 /workspaces/eprints-mysql84-local/BenchmarkTLS.pm
+
+=== WWW-DATA ACCESS ===
+PASS: TLS wrapper readable
+PASS: Repository configuration readable
+
+=== MYSQL REPOSITORY CONNECTION ===
+DBI connect('database=epbench84;host=127.0.0.1;port=3307;mysql_enable_utf8=1','epbench84',...) failed: SSL connection error: SSL_CTX_set_default_verify_paths failed at /workspaces/eprints-mysql84-local/BenchmarkTLS.pm line 32.
+Cannot open epbench84 at -e line 2.
+
+
+EPrints Performance Benchmark has
+encountered an error:
+Failed to connect to database

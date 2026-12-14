@@ -1,0 +1,299 @@
+=== INDEXER DAEMON INITIALIZATION ===
+48:sub new
+49-{
+50-	my( $class, %opts ) = @_;
+51-
+52-	$opts{suicidefile} ||= EPrints::Index::suicidefile();
+53-
+54-	# process only one set of events, then quit
+55-	$opts{once} ||= 0;
+56-
+57-	# Get options for SystemSettings if not already set
+58-	my $settings = $EPrints::SystemSettings::conf->{indexer_daemon};
+59-	foreach my $setting ( keys %$settings )
+60-	{
+61-		$opts{$setting} ||= $settings->{$setting};
+62-	}
+63-	
+64-	# Get options for hardcoded defaults if still not already set
+65-	$opts{loglevel} ||= 1;
+66-	$opts{maxwait} ||= 8; # 8 seconds
+67-	$opts{interval} ||= 30; # 30 seconds
+68-	$opts{timeout} ||= 600; # 10 minutes
+69-
+70-
+71-	my $self = bless \%opts, $class;
+72-
+73-	return $self;
+74-}
+75-
+76-# create the suicide file which will result in the process stopping
+77-sub create_suicide_file
+78-{
+79-	my( $self ) = @_;
+80-	print STDERR "creating " . $self->{suicidefile} . "\n";
+81-
+82-	# `touch $self->{suicidefile}`
+83-
+84-	open my $file, '>', $self->{suicidefile} or do {
+85-		print STDERR "$0: open " . $self->{suicidefile} . ": $!\n";
+86-		return 0;
+87-	};
+88-
+89-	print {$file} EPrints::Time::get_iso_timestamp() . "\n";
+90-
+91-	close $file;
+92-
+93-	return 1;
+94-}
+95-
+96-# return true if we've been asked to exit
+97-sub interrupted
+98-{
+99-	my( $self ) = @_;
+100-
+101-	if (-e $self->{suicidefile})
+102-	{
+103-		$self->log( 1, "Suicide file found, creating interrupt" );
+104-		unlink $self->{suicidefile};
+105-		$self->{interrupt} = 1;
+106-	}
+107-
+108-	return $self->{interrupt};
+109-}
+110-
+111-# Get all sessions for all repositories
+112-sub get_all_sessions
+113-{
+114-	my( $self ) = @_;
+115-
+116-	my @repos;
+117-
+118-	my $eprints = EPrints->new;
+119-
+120-	foreach my $id (sort $eprints->repository_ids)
+121-	{
+122-		my $repository = $eprints->repository( $id );
+123-		if( !defined $repository )
+124-		{
+125-			$self->log( 0, "!! Could not open session for $id" );
+126-			next;
+127-		}
+128-		next unless $repository->config( "index" );
+129-		push @repos, $repository;
+130-	}
+131-
+132-	return @repos;
+133-}
+134-
+135-=item $daemon->log( LEVEL, MESSAGE )
+136-
+137-Prints MESSAGE to STDERR if loglevel >= LEVEL.
+138-
+139-=cut
+140-
+141-sub log
+142-{
+143-	my( $self, $level, $msg ) = @_;
+144-
+145-	return unless $self->{loglevel} >= $level;
+146-
+147-	if( !defined $msg )
+148-	{
+
+=== INDEXER EXECUTION ===
+179:sub run_index
+180-{
+181-	my( $self ) = @_;
+182-
+183-	$self->log( 3, "** Worker process started" );
+184-
+185-	my @repos = $self->get_all_sessions();
+186-
+187-	$SIG{TERM} = sub {
+188-		$self->log( 3, "** Worker process terminated (SIGTERM)" );
+189-		$self->real_exit;
+190-	};
+191-	$SIG{INT} = sub {
+192-		$self->log( 3, "** Worker process interrupted (SIGINT)" );
+193-		$self->{interrupt} = 1;
+194-	};
+195-
+196-	while( 1 )
+197-	{
+198-		my $processed_tasks = 0;
+199-
+200-		foreach my $repo ( @repos )
+201-		{
+202-			if ($self->interrupted())
+203-			{
+204-				# break out of processing repos
+205-				last;
+206-			}
+207-			$self->log( 5, "** Processing queue from ".$repo->get_id );
+208-
+209-			# (re)init the repository object e.g. reconnect timed-out DBI
+210-			$repo->init_from_indexer( $self );
+211-
+212-			# give the next code $timeout secs to complete
+213-			eval {
+214-				local $SIG{ALRM} = sub { die "alarm\n" };
+215-				alarm($self->{timeout});
+216-
+217-				$processed_tasks += $self->process_indexer_tasks( $repo );
+218-
+219-				alarm(0);
+220-			};
+221-			if( $@ )
+222-			{
+223-				die unless $@ eq "alarm\n";
+224-				$self->log( 1, "** Timed out processing index entry: some indexing failed" );
+225-			}
+226-		}
+227-
+228-		if ($self->{once} && $processed_tasks == 0)
+229-		{
+230-			# nothing more to do, break out of forever loop
+231-			last;
+232-		}
+233-
+234-		if ( $processed_tasks == 0 )
+235-		{
+236-			$self->log( 3, "No tasks found, sleeping" );
+237-
+238-			# clear temporary values, database connection, language
+239-			# if we lose connection while sleeping we can lose any connection
+240-			# settings on an auto-reconnect
+241-			# some session variables may need to clear
+242-			foreach my $repo (@repos)
+243-			{
+244-				$repo->cleanup();
+245-			}
+246-
+247-			# wait interval seconds. Check interrupt requests every second.
+248-			my $stime = time();
+249-			while( ($stime + $self->{interval}) > time() )
+250-			{
+251-				if ($self->interrupted())
+252-				{
+253-					# break out of sleeping
+254-					last;
+255-				}
+256-				sleep 1;
+257-			}
+258-		}
+259-		else
+260-		{
+261-			$self->log( 3, "Processed $processed_tasks tasks" );
+262-		}
+263-		if ($self->interrupted())
+264-		{
+265-			# break out of forever loop
+266-			last;
+267-		}
+268-	}
+269-
+270-	if( $self->interrupted )
+271-	{
+272-		$self->log( 3, "** Worker process stopping" );
+273-	}
+274-	elsif( !$self->{once} )
+275-	{
+276-		$self->log( 3, "** Worker process restarting" );
+277-	}
+278-	else
+279-	{
+280-		$self->log( 3, "** Worker process finished" );
+281-	}
+282-}
+283-
+284-sub process_indexer_tasks
+285-{
+286-	my( $self, $repo ) = @_;
+287-
+288-	my $processed_tasks = 0;
+289-	# events are EPrints::DataObj::EventQueue
+290-	my @events = $repo->get_database->dequeue_events( 10 );
+291-	$self->log( 5, "** Empty task list" ) if !@events;
+292-	foreach my $event (@events)
+293-	{
+294-		# reset events on interruption
+295-		if( $self->interrupted() )
+296-		{
+297-			$event->set_value( "status", "waiting" );
+298-			$event->commit( 1 );
+299-			next;
+300-		}
+301-		if( $self->{loglevel} >= 5 )
+302-		{
+303-			my $pluginid = $event->value( "pluginid" );
+304-			my $action = $event->value( "action" );
+305-			my $params = $event->value( "params" );
+306-
+307-			my $citation = $event->render_citation();
+308-			$self->log( 5, $repo->get_id.": ".EPrints::Utils::tree_to_utf8( $citation ) );
+309-			$repo->xml->dispose( $citation );
+310-		}
+311-		my $rc = $event->execute();
+312-		$processed_tasks += 1;
+313-		if( $rc == 0 )
+314-		{
+315-			$self->log( 3, "** event ".$event->get_id()." failed" );
+316-		}
+317-
+318-	}
+319-
+320-	return $processed_tasks; # includes failed
+321-}
+322-
+323-1;
+324-
+325-=back
+326-
+327-=head1 SEE ALSO
+328-
+329-L<EPrints::Index>
+
+=== INDEXER REPOSITORY SELECTION ===
+55:	$opts{once} ||= 0;
+120:	foreach my $id (sort $eprints->repository_ids)
+122:		my $repository = $eprints->repository( $id );
+196:	while( 1 )
+228:		if ($self->{once} && $processed_tasks == 0)
+236:			$self->log( 3, "No tasks found, sleeping" );
+239:			# if we lose connection while sleeping we can lose any connection
+249:			while( ($stime + $self->{interval}) > time() )
+253:					# break out of sleeping
+256:				sleep 1;
+274:	elsif( !$self->{once} )
+
+=== MANAGE DEPOSITS IMPLEMENTATION ===
+-rw-rw-rw- 1 codespace root 9661 Dec 14 14:49 perl_lib/EPrints/Plugin/Screen/Items.pm
+
+=== MANAGE DEPOSITS SEARCH AND CACHE OPERATIONS ===
+160:sub perform_search
+165:	my $search = $processor->{search};
+169:    # Make sure you have the search order now as reorder expensive when many items
+170:	my $sort_order = $search->{order};
+171:	$sort_order = $session->param( "_buffer_order" ) unless $sort_order;
+172:	unless ( $sort_order )
+181:			$sort_order = $field->should_reverse_order ? "-$sort_col" : $sort_col;
+185:	$self->{sort_order} = $sort_order;
+187:	my $list = $self->{session}->current_user->owned_eprints_list( %$search,
+188:		custom_order => $sort_order,
+202:	my $list = $self->perform_search;
+233:	# EPrints Services/tmb 2011-02-15 add opportunity to bypass hardcoded order
+234:	my @order = @{ $session->config( 'items_filters_order' ) || [] };
+235:	@order = qw/ inbox buffer archive deletion / unless( scalar(@order) );
+238:	foreach my $filter ( @order )
+276:		custom_order => $self->{sort_order}, # Prevents a potentially very expensive reorder
+329:			return $session->template_phrase( "view:EPrints/Plugin/Screen/Items:render_items/paginate_list", { item => $item } );
+371:			paginated_list => EPrints::Paginate::Columns->paginate_list( $session, "_buffer", $list, %opts ),
+
+=== PUBLIC SEARCH LINKS ===
+href="/cgi/search/advanced"
+href="http://epbench.localhost:8080/cgi/opensearchdescription"
+href="http://epbench.localhost:8080/cgi/search"
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK

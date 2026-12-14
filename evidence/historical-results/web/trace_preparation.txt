@@ -1,0 +1,59 @@
+=== PRECONDITIONS ===
+perl_lib/EPrints/Database/mysql.pm: OK
+=== BACK UP ORIGINAL SOURCE ===
+=== PREPARE INSTRUMENTED COPIES ===
+PASS: mysql.pm: _cache_from_LIST
+PASS: Database.pm: _cache_from_LIST
+PASS: Database.pm: _cache_from_TABLE
+PASS: Database.pm: _cache_from_SELECT
+Instrumented copies prepared successfully
+
+=== INSTRUMENTATION DIFF ===
+--- /workspaces/eprints-benchmark-results/web/trace_backup/mysql.pm	2026-12-14 22:33:10.876589655 +0000
++++ /workspaces/eprints-benchmark-results/web/trace_backup/mysql.pm.instrumented	2026-12-14 22:33:10.903589654 +0000
+@@ -897,6 +897,9 @@
+ {
+ 	my( $self, $cachemap, $dataset, $srctable, $order, $list ) = @_;
+ 
++    print STDERR "[EP_CACHE_TRACE] MYSQL_LIST pid=$$ time=".time()." rows=".scalar(@$list)."\n";
++
++
+ 	return unless @$list;
+ 
+ 	my $cache_table = $self->quote_identifier(
+--- /workspaces/eprints-benchmark-results/web/trace_backup/Database.pm	2026-12-14 22:33:10.875589656 +0000
++++ /workspaces/eprints-benchmark-results/web/trace_backup/Database.pm.instrumented	2026-12-14 22:33:10.904589654 +0000
+@@ -2160,6 +2160,9 @@
+ {
+ 	my( $self, $cachemap, $dataset, $srctable, $order, $list ) = @_;
+ 
++    print STDERR "[EP_CACHE_TRACE] GENERIC_LIST pid=$$ time=".time()." rows=".scalar(@$list)."\n";
++
++
+ 	my $cache_table  = $cachemap->get_sql_table_name;
+ 
+ 	my $sth = $self->prepare( "INSERT INTO ".$self->quote_identifier($cache_table)." VALUES (?,?)" );
+@@ -2174,6 +2177,9 @@
+ {
+ 	my( $self, $cachemap, $dataset, $srctable, $order, $logic ) = @_;
+ 
++    print STDERR "[EP_CACHE_TRACE] TABLE pid=$$ time=".time()."\n";
++
++
+ 	my $cache_table  = $cachemap->get_sql_table_name;
+ 	my $keyfield = $dataset->get_key_field();
+ 	my $keyname = $keyfield->get_sql_name();
+@@ -2236,6 +2242,9 @@
+ {
+ 	my( $self, $cachemap, $dataset, $select_sql ) = @_;
+ 
++    print STDERR "[EP_CACHE_TRACE] SELECT pid=$$ time=".time()."\n";
++
++
+ 	my $cache_table  = $cachemap->get_sql_table_name;
+ 	my $Q_pos = $self->quote_identifier( "pos" );
+ 	my $key_field = $dataset->get_key_field();
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database.pm: OK
+perl_lib/EPrints/Database/mysql.pm: OK

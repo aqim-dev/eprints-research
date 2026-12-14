@@ -1,0 +1,21 @@
+=== VERIFY ORIGINAL SOURCE ===
+perl_lib/EPrints/Toolbox.pm: OK
+
+=== ACTIVATE TEMPORARY FIX ===
+
+=== SYNTAX CHECK ===
+
+------------------------------------------------------------------
+----------- EPrints System Error 2026-12-14T22:48:13Z ------------
+------------------------------------------------------------------
+We appear to be running as user: codespace (1000)
+We expect to be running as user: www-data (33)
+------------------------------------------------------------------
+EPrints System Error inducing stack dump
+ at perl_lib/EPrints.pm line 214.
+	EPrints::abort() called at /workspaces/eprints3.5/perl_lib/EPrints/System.pm line 296
+	EPrints::System::test_uid(EPrints::System::linux=HASH(0x648800e04c40)) called at perl_lib/EPrints.pm line 803
+	EPrints::import("EPrints") called at perl_lib/EPrints/Toolbox.pm line 28
+	EPrints::Toolbox::BEGIN() called at perl_lib/EPrints/Toolbox.pm line 28
+	eval {...} called at perl_lib/EPrints/Toolbox.pm line 28
+perl_lib/EPrints/Toolbox.pm: OK

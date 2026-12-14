@@ -1,0 +1,45 @@
+=== VERIFY ORIGINAL SOURCES ===
+
+=== PREPARE PROPOSED FIX ===
+PASS: One-line correction prepared
+--- /workspaces/eprints-benchmark-results/list-ordering-bug/List.pm.original	2026-12-14 22:58:27.653500675 +0000
++++ /workspaces/eprints-benchmark-results/list-ordering-bug/List.pm.fixed	2026-12-14 22:58:27.680500674 +0000
+@@ -378,6 +378,7 @@
+ 		$self->{session}->get_database->drop_cache( $self->{cache_id} );
+ 
+ 		$self->{cache_id} = $new_cache_id;
++		$self->{ids} = undef;
+ 	}
+ }
+ 
+
+=== SYNTAX CHECK ===
+perl_lib/EPrints/List.pm syntax OK
+
+=== TEST CORRECTED ORDERING ===
+[EP_CACHE_TRACE] MYSQL_LIST pid=253915 time=1797289108 rows=10
+[EP_CACHE_TRACE] TABLE pid=253915 time=1797289108
+[EP_CACHE_TRACE] MYSQL_LIST pid=253927 time=1797289109 rows=10
+[EP_CACHE_TRACE] TABLE pid=253927 time=1797289109
+
+=== VERIFY EXACT ORDER ===
+Test: ascending
+Expected: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+Actual:   [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+PASS
+
+Test: descending
+Expected: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+Actual:   [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+PASS
+
+TOTAL: 2/2 PASS
+
+=== RESTORE ORIGINAL SOURCES ===
+perl_lib/EPrints/List.pm: OK
+perl_lib/EPrints/Toolbox.pm: OK
+
+=== VERIFY DATABASE INSTRUMENTATION ===
+PASS: Instrumentation unchanged
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

@@ -1,0 +1,8 @@
+=== VERIFY INSTRUMENTATION ===
+=== CREATE XML SEARCH QUERY ===
+<?xml version="1.0" encoding="UTF-8"?>
+<search>
+    <true/>
+</search>
+
+=== VERIFY SEARCH IDS ===

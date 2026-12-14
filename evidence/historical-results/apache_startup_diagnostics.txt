@@ -1,0 +1,64 @@
+=== APACHE PROCESSES ===
+    PID    PPID USER     GROUP      RSS CMD
+
+=== APACHE ERROR LOG ===
+
+------------------------------------------------------------------
+----------- EPrints System Error 2026-12-14T22:14:36Z ------------
+------------------------------------------------------------------
+Error in configuration:
+Error opening '/workspaces/eprints3.5/archives/epbench84/cfg/cfg.d/database.pl': Permission denied
+
+------------------------------------------------------------------
+EPrints System Error inducing stack dump
+ at /workspaces/eprints3.5/perl_lib/EPrints.pm line 214.
+	EPrints::abort("EPrints") called at /workspaces/eprints3.5/perl_lib/EPrints/Config.pm line 268
+	EPrints::Config::load_repository_config_module("epbench84") called at /workspaces/eprints3.5/perl_lib/EPrints/Repository.pm line 554
+	EPrints::Repository::load_config(EPrints::Repository=HASH(0x5a2ce0d3a748)) called at /workspaces/eprints3.5/perl_lib/EPrints/Repository.pm line 154
+	EPrints::Repository::new("EPrints::Repository", "epbench84", "db_connect", 0) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 758
+	EPrints::repository(EPrints=HASH(0x5a2cde044a88), "epbench84", "db_connect", 0) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 868
+	EPrints::load_repositories(EPrints=HASH(0x5a2cde044a88)) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 648
+	EPrints::post_config_handler(APR::Pool=SCALAR(0x5a2cddb57c60), APR::Pool=SCALAR(0x5a2cddb57d98), APR::Pool=SCALAR(0x5a2cddb2a868), Apache2::ServerRec=SCALAR(0x5a2cddb585f0)) called at -e line 0
+	eval {...} called at -e line 0
+
+------------------------------------------------------------------
+----------- EPrints System Error 2026-12-14T22:14:36Z ------------
+------------------------------------------------------------------
+Error in configuration:
+Error opening '/workspaces/eprints3.5/archives/epbench84/cfg/cfg.d/database.pl': Permission denied
+
+------------------------------------------------------------------
+EPrints System Error inducing stack dump
+ at /workspaces/eprints3.5/perl_lib/EPrints.pm line 214.
+	EPrints::abort("EPrints") called at /workspaces/eprints3.5/perl_lib/EPrints/Config.pm line 268
+	EPrints::Config::load_repository_config_module("epbench84") called at /workspaces/eprints3.5/perl_lib/EPrints/Repository.pm line 554
+	EPrints::Repository::load_config(EPrints::Repository=HASH(0x5a2cdf8651d8)) called at /workspaces/eprints3.5/perl_lib/EPrints/Repository.pm line 154
+	EPrints::Repository::new("EPrints::Repository", "epbench84", "db_connect", 0) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 758
+	EPrints::repository(EPrints=HASH(0x5a2cde1dfa58), "epbench84", "db_connect", 0) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 868
+	EPrints::load_repositories(EPrints=HASH(0x5a2cde1dfa58)) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 648
+	EPrints::post_config_handler(APR::Pool=SCALAR(0x5a2cddb9a5d0), APR::Pool=SCALAR(0x5a2cddb9a708), APR::Pool=SCALAR(0x5a2cde3c65b8), Apache2::ServerRec=SCALAR(0x5a2cddb9ab88)) called at -e line 0
+	eval {...} called at -e line 0
+[Mon Dec 14 22:14:36.748991 2026] [mpm_prefork:notice] [pid 226273] AH00163: Apache/2.4.58 (Ubuntu) mod_perl/2.0.13 Perl/v5.38.2 configured -- resuming normal operations
+[Mon Dec 14 22:14:36.749029 2026] [core:notice] [pid 226273] AH00094: Command line: '/usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf'
+
+=== RUNTIME DIRECTORY ===
+total 12
+drwxr-x---+ 2 www-data www-data 4096 Dec 14 22:14 .
+drwxr-x---+ 5 www-data www-data 4096 Dec 14 22:14 ..
+-rw-r--r--  1 www-data www-data    7 Dec 14 22:14 apache2.pid
+
+=== LOG DIRECTORY ===
+total 12
+drwxr-x---+ 2 www-data www-data 4096 Dec 14 22:14 .
+drwxr-x---+ 5 www-data www-data 4096 Dec 14 22:14 ..
+-rw-r--rw-  1 www-data www-data    0 Dec 14 22:14 access.log
+-rw-r--rw-  1 www-data www-data 3322 Dec 14 22:14 error.log
+
+=== LISTENING PORT ===
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      511        127.0.0.1:8080      0.0.0.0:*    users:(("/usr/sbin/apach",pid=226290,fd=3),("/usr/sbin/apach",pid=226289,fd=3),("/usr/sbin/apach",pid=226273,fd=3))
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK
+
+=== GIT STATUS ===

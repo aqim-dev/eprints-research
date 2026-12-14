@@ -1,0 +1,97 @@
+ok 1 - InnoDB/eprint/0 row count
+ok 2 - InnoDB/eprint/0 positions and IDs
+ok 3 - InnoDB/eprint/0 SQL execution count
+# InnoDB/eprint/0: 0.000008 seconds, 0 INSERTs
+ok 4 - InnoDB/eprint/1 row count
+ok 5 - InnoDB/eprint/1 positions and IDs
+ok 6 - InnoDB/eprint/1 SQL execution count
+# InnoDB/eprint/1: 0.002112 seconds, 1 INSERTs
+ok 7 - InnoDB/eprint/499 row count
+ok 8 - InnoDB/eprint/499 positions and IDs
+ok 9 - InnoDB/eprint/499 SQL execution count
+# InnoDB/eprint/499: 0.005805 seconds, 1 INSERTs
+ok 10 - InnoDB/eprint/500 row count
+ok 11 - InnoDB/eprint/500 positions and IDs
+ok 12 - InnoDB/eprint/500 SQL execution count
+# InnoDB/eprint/500: 0.007436 seconds, 1 INSERTs
+ok 13 - InnoDB/eprint/501 row count
+ok 14 - InnoDB/eprint/501 positions and IDs
+ok 15 - InnoDB/eprint/501 SQL execution count
+# InnoDB/eprint/501: 0.009737 seconds, 2 INSERTs
+ok 16 - InnoDB/eprint/2834 row count
+ok 17 - InnoDB/eprint/2834 positions and IDs
+ok 18 - InnoDB/eprint/2834 SQL execution count
+# InnoDB/eprint/2834: 0.055970 seconds, 6 INSERTs
+ok 19 - InnoDB/subject/0 row count
+ok 20 - InnoDB/subject/0 positions and IDs
+ok 21 - InnoDB/subject/0 SQL execution count
+# InnoDB/subject/0: 0.000006 seconds, 0 INSERTs
+ok 22 - InnoDB/subject/1 row count
+ok 23 - InnoDB/subject/1 positions and IDs
+ok 24 - InnoDB/subject/1 SQL execution count
+# InnoDB/subject/1: 0.003392 seconds, 1 INSERTs
+ok 25 - InnoDB/subject/499 row count
+ok 26 - InnoDB/subject/499 positions and IDs
+ok 27 - InnoDB/subject/499 SQL execution count
+# InnoDB/subject/499: 0.007082 seconds, 1 INSERTs
+ok 28 - InnoDB/subject/500 row count
+ok 29 - InnoDB/subject/500 positions and IDs
+ok 30 - InnoDB/subject/500 SQL execution count
+# InnoDB/subject/500: 0.010419 seconds, 1 INSERTs
+ok 31 - InnoDB/subject/501 row count
+ok 32 - InnoDB/subject/501 positions and IDs
+ok 33 - InnoDB/subject/501 SQL execution count
+# InnoDB/subject/501: 0.009067 seconds, 2 INSERTs
+ok 34 - InnoDB/subject/2834 row count
+ok 35 - InnoDB/subject/2834 positions and IDs
+ok 36 - InnoDB/subject/2834 SQL execution count
+# InnoDB/subject/2834: 0.532792 seconds, 6 INSERTs
+ok 37 - MyISAM/eprint/0 row count
+ok 38 - MyISAM/eprint/0 positions and IDs
+ok 39 - MyISAM/eprint/0 SQL execution count
+# MyISAM/eprint/0: 0.000021 seconds, 0 INSERTs
+ok 40 - MyISAM/eprint/1 row count
+ok 41 - MyISAM/eprint/1 positions and IDs
+ok 42 - MyISAM/eprint/1 SQL execution count
+# MyISAM/eprint/1: 0.000870 seconds, 1 INSERTs
+ok 43 - MyISAM/eprint/499 row count
+ok 44 - MyISAM/eprint/499 positions and IDs
+ok 45 - MyISAM/eprint/499 SQL execution count
+# MyISAM/eprint/499: 0.010351 seconds, 1 INSERTs
+ok 46 - MyISAM/eprint/500 row count
+ok 47 - MyISAM/eprint/500 positions and IDs
+ok 48 - MyISAM/eprint/500 SQL execution count
+# MyISAM/eprint/500: 0.002896 seconds, 1 INSERTs
+ok 49 - MyISAM/eprint/501 row count
+ok 50 - MyISAM/eprint/501 positions and IDs
+ok 51 - MyISAM/eprint/501 SQL execution count
+# MyISAM/eprint/501: 0.005139 seconds, 2 INSERTs
+ok 52 - MyISAM/eprint/2834 row count
+ok 53 - MyISAM/eprint/2834 positions and IDs
+ok 54 - MyISAM/eprint/2834 SQL execution count
+# MyISAM/eprint/2834: 0.021952 seconds, 6 INSERTs
+ok 55 - MyISAM/subject/0 row count
+ok 56 - MyISAM/subject/0 positions and IDs
+ok 57 - MyISAM/subject/0 SQL execution count
+# MyISAM/subject/0: 0.000008 seconds, 0 INSERTs
+ok 58 - MyISAM/subject/1 row count
+ok 59 - MyISAM/subject/1 positions and IDs
+ok 60 - MyISAM/subject/1 SQL execution count
+# MyISAM/subject/1: 0.000977 seconds, 1 INSERTs
+ok 61 - MyISAM/subject/499 row count
+ok 62 - MyISAM/subject/499 positions and IDs
+ok 63 - MyISAM/subject/499 SQL execution count
+# MyISAM/subject/499: 0.011714 seconds, 1 INSERTs
+ok 64 - MyISAM/subject/500 row count
+ok 65 - MyISAM/subject/500 positions and IDs
+ok 66 - MyISAM/subject/500 SQL execution count
+# MyISAM/subject/500: 0.003157 seconds, 1 INSERTs
+ok 67 - MyISAM/subject/501 row count
+ok 68 - MyISAM/subject/501 positions and IDs
+ok 69 - MyISAM/subject/501 SQL execution count
+# MyISAM/subject/501: 0.004616 seconds, 2 INSERTs
+ok 70 - MyISAM/subject/2834 row count
+ok 71 - MyISAM/subject/2834 positions and IDs
+ok 72 - MyISAM/subject/2834 SQL execution count
+# MyISAM/subject/2834: 0.021061 seconds, 6 INSERTs
+1..72

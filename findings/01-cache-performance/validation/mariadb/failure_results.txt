@@ -1,0 +1,47 @@
+
+------------------------------------------------------------------
+----------- EPrints System Error 2026-12-14T17:05:43Z ------------
+------------------------------------------------------------------
+Duplicate entry '501' for key 'PRIMARY'
+------------------------------------------------------------------
+EPrints System Error inducing stack dump
+ at perl_lib/EPrints.pm line 214.
+	EPrints::abort() called at /workspaces/eprints3.5/perl_lib/EPrints/Database/mysql.pm line 932
+	EPrints::Database::mysql::_cache_from_LIST(EPrints::Database::mysql=HASH(0x5ed8103c64e0), EPrints::DataObj::Cachemap=HASH(0x5ed8103f6ef8), EPrints::DataSet=HASH(0x5ed80d0e05c8), "LIST", undef, ARRAY(0x5ed80c9aeaa0)) called at /workspaces/eprints-benchmark-results/test_failure.pl line 45
+	eval {...} called at /workspaces/eprints-benchmark-results/test_failure.pl line 44
+ok 1 - InnoDB/RaiseError=0 failed as expected
+ok 2 - InnoDB/RaiseError=0 duplicate key error reported
+ok 3 - InnoDB/RaiseError=0 first batch preserved
+ok 4 - InnoDB/RaiseError=0 no subsequent batch executed
+ok 5 - InnoDB/RaiseError=0 cachemap removed
+ok 6 - InnoDB/RaiseError=0 cache table removed
+ok 7 - InnoDB/RaiseError=1 failed as expected
+ok 8 - InnoDB/RaiseError=1 duplicate key error reported
+ok 9 - InnoDB/RaiseError=1 first batch preserved
+ok 10 - InnoDB/RaiseError=1 no subsequent batch executed
+ok 11 - InnoDB/RaiseError=1 cachemap removed
+ok 12 - InnoDB/RaiseError=1 cache table removed
+
+------------------------------------------------------------------
+----------- EPrints System Error 2026-12-14T17:05:43Z ------------
+------------------------------------------------------------------
+Duplicate entry '501' for key 'PRIMARY'
+------------------------------------------------------------------
+EPrints System Error inducing stack dump
+ at perl_lib/EPrints.pm line 214.
+	EPrints::abort() called at /workspaces/eprints3.5/perl_lib/EPrints/Database/mysql.pm line 932
+	EPrints::Database::mysql::_cache_from_LIST(EPrints::Database::mysql=HASH(0x5ed8103c64e0), EPrints::DataObj::Cachemap=HASH(0x5ed81054b6a8), EPrints::DataSet=HASH(0x5ed80d0e05c8), "LIST", undef, ARRAY(0x5ed80c9aeaa0)) called at /workspaces/eprints-benchmark-results/test_failure.pl line 45
+	eval {...} called at /workspaces/eprints-benchmark-results/test_failure.pl line 44
+ok 13 - MyISAM/RaiseError=0 failed as expected
+ok 14 - MyISAM/RaiseError=0 duplicate key error reported
+ok 15 - MyISAM/RaiseError=0 first batch preserved
+ok 16 - MyISAM/RaiseError=0 no subsequent batch executed
+ok 17 - MyISAM/RaiseError=0 cachemap removed
+ok 18 - MyISAM/RaiseError=0 cache table removed
+ok 19 - MyISAM/RaiseError=1 failed as expected
+ok 20 - MyISAM/RaiseError=1 duplicate key error reported
+ok 21 - MyISAM/RaiseError=1 first batch preserved
+ok 22 - MyISAM/RaiseError=1 no subsequent batch executed
+ok 23 - MyISAM/RaiseError=1 cachemap removed
+ok 24 - MyISAM/RaiseError=1 cache table removed
+1..24

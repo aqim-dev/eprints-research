@@ -1,0 +1,43 @@
+=== VERIFY SOURCE INTEGRITY ===
+
+=== VERIFY EMPTY MYSQL DATASET ===
+PASS: MySQL repository is empty
+
+=== GENERATOR SYNTAX CHECK ===
+/workspaces/eprints-benchmark-results/duplicate-retrieval-bug/generate_mysql84_pilot.pl syntax OK
+
+=== GENERATE MYSQL PUBLICATIONS ===
+1,1,archive,Benchmark Research Publication 00001
+2,2,archive,Benchmark Research Publication 00002
+3,3,archive,Benchmark Research Publication 00003
+4,4,archive,Benchmark Research Publication 00004
+5,5,archive,Benchmark Research Publication 00005
+6,6,archive,Benchmark Research Publication 00006
+7,7,archive,Benchmark Research Publication 00007
+8,8,archive,Benchmark Research Publication 00008
+9,9,inbox,Benchmark Research Publication 00009
+10,10,buffer,Benchmark Research Publication 00010
+PASS: 10 pilot publications created
+
+=== VERIFY GENERATED DATASET ===
+1,1,archive,Benchmark Research Publication 00001
+2,1,archive,Benchmark Research Publication 00002
+3,1,archive,Benchmark Research Publication 00003
+4,1,archive,Benchmark Research Publication 00004
+5,1,archive,Benchmark Research Publication 00005
+6,1,archive,Benchmark Research Publication 00006
+7,1,archive,Benchmark Research Publication 00007
+8,1,archive,Benchmark Research Publication 00008
+9,1,inbox,Benchmark Research Publication 00009
+10,1,buffer,Benchmark Research Publication 00010
+
+Publication distribution:
+archive: 8
+buffer: 1
+inbox: 1
+PASS: All 10 publications verified
+
+=== FINAL SOURCE INTEGRITY ===
+PASS: Source integrity verified
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

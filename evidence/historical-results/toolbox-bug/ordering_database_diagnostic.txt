@@ -1,0 +1,455 @@
+=== ORDERING TABLES ===
+Tables_in_epbench (%ordervalues%)
+access__ordervalues_en
+cachemap__ordervalues_en
+citationcache__ordervalues_en
+document__ordervalues_en
+eprint__ordervalues_en
+event_queue__ordervalues_en
+file__ordervalues_en
+history__ordervalues_en
+loginticket__ordervalues_en
+message__ordervalues_en
+mf__ordervalues_en
+organisation__ordervalues_en
+page__ordervalues_en
+person__ordervalues_en
+request__ordervalues_en
+saved_search__ordervalues_en
+subject__ordervalues_en
+upload_progress__ordervalues_en
+user__ordervalues_en
+
+=== EPRINT ORDERING TABLE STRUCTURE ===
+Field	Type	Null	Key	Default	Extra
+eprintid	int(11)	NO	PRI	0	
+rev_number	longtext	YES		NULL	
+documents	longtext	YES		NULL	
+files	longtext	YES		NULL	
+eprint_status	longtext	YES		NULL	
+userid	longtext	YES		NULL	
+source	longtext	YES		NULL	
+dir	longtext	YES		NULL	
+datestamp	longtext	YES		NULL	
+lastmod	longtext	YES		NULL	
+status_changed	longtext	YES		NULL	
+type	longtext	YES		NULL	
+succeeds	longtext	YES		NULL	
+commentary	longtext	YES		NULL	
+metadata_visibility	longtext	YES		NULL	
+fileinfo	longtext	YES		NULL	
+relation	longtext	YES		NULL	
+relation_type	longtext	YES		NULL	
+relation_uri	longtext	YES		NULL	
+item_issues	longtext	YES		NULL	
+item_issues_id	longtext	YES		NULL	
+item_issues_type	longtext	YES		NULL	
+item_issues_description	longtext	YES		NULL	
+item_issues_timestamp	longtext	YES		NULL	
+item_issues_status	longtext	YES		NULL	
+item_issues_reported_by	longtext	YES		NULL	
+item_issues_resolved_by	longtext	YES		NULL	
+item_issues_comment	longtext	YES		NULL	
+item_issues_count	longtext	YES		NULL	
+sword_depositor	longtext	YES		NULL	
+edit_lock	longtext	YES		NULL	
+edit_lock_user	longtext	YES		NULL	
+edit_lock_since	longtext	YES		NULL	
+edit_lock_until	longtext	YES		NULL	
+template	longtext	YES		NULL	
+creators	longtext	YES		NULL	
+creators_name	longtext	YES		NULL	
+creators_id	longtext	YES		NULL	
+contributors	longtext	YES		NULL	
+contributors_type	longtext	YES		NULL	
+contributors_name	longtext	YES		NULL	
+contributors_id	longtext	YES		NULL	
+contributions	longtext	YES		NULL	
+contributions_type	longtext	YES		NULL	
+contributions_contributor	longtext	YES		NULL	
+corp_creators	longtext	YES		NULL	
+title	longtext	YES		NULL	
+ispublished	longtext	YES		NULL	
+subjects	longtext	YES		NULL	
+divisions	longtext	YES		NULL	
+keywords	longtext	YES		NULL	
+note	longtext	YES		NULL	
+suggestions	longtext	YES		NULL	
+abstract	longtext	YES		NULL	
+date	longtext	YES		NULL	
+date_type	longtext	YES		NULL	
+dates	longtext	YES		NULL	
+dates_date	longtext	YES		NULL	
+dates_date_type	longtext	YES		NULL	
+publisher	longtext	YES		NULL	
+official_url	longtext	YES		NULL	
+id_number	longtext	YES		NULL	
+ids	longtext	YES		NULL	
+ids_id	longtext	YES		NULL	
+ids_id_type	longtext	YES		NULL	
+ids_id_note	longtext	YES		NULL	
+data_type	longtext	YES		NULL	
+copyright_holders	longtext	YES		NULL	
+contact_email	longtext	YES		NULL	
+full_text_status	longtext	YES		NULL	
+monograph_type	longtext	YES		NULL	
+pres_type	longtext	YES		NULL	
+series	longtext	YES		NULL	
+publication	longtext	YES		NULL	
+volume	longtext	YES		NULL	
+number	longtext	YES		NULL	
+article_number	longtext	YES		NULL	
+place_of_pub	longtext	YES		NULL	
+pagerange	longtext	YES		NULL	
+pages	longtext	YES		NULL	
+event_title	longtext	YES		NULL	
+event_location	longtext	YES		NULL	
+event_dates	longtext	YES		NULL	
+event_type	longtext	YES		NULL	
+patent_applicant	longtext	YES		NULL	
+institution	longtext	YES		NULL	
+department	longtext	YES		NULL	
+thesis_type	longtext	YES		NULL	
+thesis_name	longtext	YES		NULL	
+refereed	longtext	YES		NULL	
+isbn	longtext	YES		NULL	
+issn	longtext	YES		NULL	
+book_title	longtext	YES		NULL	
+edition	longtext	YES		NULL	
+editors	longtext	YES		NULL	
+editors_name	longtext	YES		NULL	
+editors_id	longtext	YES		NULL	
+related_url	longtext	YES		NULL	
+related_url_url	longtext	YES		NULL	
+related_url_type	longtext	YES		NULL	
+referencetext	longtext	YES		NULL	
+funders	longtext	YES		NULL	
+projects	longtext	YES		NULL	
+output_media	longtext	YES		NULL	
+num_pieces	longtext	YES		NULL	
+composition_type	longtext	YES		NULL	
+pedagogic_type	longtext	YES		NULL	
+completion_time	longtext	YES		NULL	
+task_purpose	longtext	YES		NULL	
+skill_areas	longtext	YES		NULL	
+learning_level	longtext	YES		NULL	
+gscholar	longtext	YES		NULL	
+gscholar_impact	longtext	YES		NULL	
+gscholar_cluster	longtext	YES		NULL	
+gscholar_datestamp	longtext	YES		NULL	
+
+=== MYSQL SELECT CACHE IMPLEMENTATION ===
+455:sub _cache_from_SELECT
+456-{
+457-	my( $self, $cachemap, $dataset, $select_sql ) = @_;
+458-
+459-	my $cache_table  = $cachemap->get_sql_table_name;
+460-	my $Q_pos = $self->quote_identifier( "pos" );
+461-	my $key_field = $dataset->get_key_field();
+462-	my $Q_keyname = $self->quote_identifier($key_field->get_sql_name);
+463-
+464-	$self->do("SET \@i=0");
+465-
+466-	my $sql = "";
+467-	$sql .= "INSERT INTO ".$self->quote_identifier( $cache_table );
+468-	$sql .= "($Q_pos, $Q_keyname)";
+469-	$sql .= " SELECT \@i:=\@i+1, $Q_keyname";
+470-	# MariaDB does not order sub-queries unless limited. Using limit of 2^31-1 in case any system is using a signed 32-bit integer.
+471-	my $limit = " LIMIT 2147483647";
+472-        $limit = "" if $select_sql =~ /LIMIT/;
+473-        $sql .= " FROM ($select_sql$limit) ".$self->quote_identifier( "S" );
+474-
+475-	$self->do( $sql );
+476-}
+477-
+478-
+479-######################################################################
+480-=pod
+481-
+482-=item $charset = $db->get_default_charset
+483-
+484-Return the character set to use.  Configured by C<$c-E<gt>{dbcharset}> or
+485-C<uff8> if undefined.
+486-
+487-=cut
+488-######################################################################
+489-
+490-sub get_default_charset 
+491-{  
+492-	my( $self ) = @_;
+493-	
+494-	if ( $self->{session}->config( "dbcharset" ) )
+495-	{
+496-		return $self->{session}->config( "dbcharset" );	
+497-	}
+498-	return 'utf8';
+499-}
+500-
+501-
+502-######################################################################
+503-=pod
+504-
+505-=item $collation = $db->get_default_collation( $lang )
+506-
+507-Return the collation to use for language C<$lang>. C<utf8_bin> or 
+508-C<utf8mb4_bin> depending on C<$c-E<gt>{dbcharset}>.
+509-
+510-=cut
+
+=== LIST MAP IMPLEMENTATION ===
+665:sub map
+666-{
+667-	my( $self, $function, $info ) = @_;	
+668-
+669-	my $count = $self->count();
+670-
+671-	my $CHUNKSIZE = 100;
+672-
+673-	for( my $offset = 0; $offset < $count; $offset+=$CHUNKSIZE )
+674-	{
+675-		my @records = $self->slice( $offset, $CHUNKSIZE );
+676-		foreach my $item ( @records )
+677-		{
+678-			&{$function}(
+679-				$self->{session},
+680-				$self->{dataset},
+681-				$item,
+682-				$info );
+683-		}
+684-	}
+685-}
+686-
+687-
+688-######################################################################
+689-=pod
+690-
+691-=item $plugin_output = $list->export( $plugin_id, %params )
+692-
+693-Returns the output of an export plugin (with ID C<$plugin_id>) applied
+694-to this list of items. If C<$params{fh}> index is set, it will send
+695-the results to a file handle (e.g. C<temp_dir/my_file.txt> rather than
+696-returning them as a string.
+697-
+698-C<$plugin_id> is just the type of export plugin rather than the full
+699-plugin name. E.g. C<BibTeX> rather than C<Export::BibTeX>.
+700-
+701-=cut
+702-######################################################################
+703-
+704-sub export
+705-{
+706-	my( $self, $out_plugin_id, %params ) = @_;
+707-
+708-	my $plugin_id = "Export::".$out_plugin_id;
+709-	my $plugin = $self->{session}->plugin( $plugin_id );
+710-
+711-	unless( defined $plugin )
+712-	{
+713-		EPrints::abort( "Could not find output plugin $plugin_id" );
+714-	}
+715-
+716-	my $req_plugin_type = "list/".$self->{dataset}->confid;
+717-
+718-	unless( $plugin->can_accept( $req_plugin_type ) )
+719-	{
+720-		EPrints::abort(
+721-"Plugin $plugin_id can't process $req_plugin_type data." );
+722-	}
+723-
+724-	return $plugin->output_list( list=>$self, %params );
+725-}
+726-
+727-######################################################################
+728-=pod
+729-
+730-=begin InternalDoc
+731-
+732-=item $dataset = $list->get_dataset
+733-
+734-Returns the L<EPrints::DataSet> which this list relates to.
+735-
+736-=end InternalDoc
+737-
+738-=cut
+739-######################################################################
+740-
+741-sub get_dataset
+742-{
+743-	my( $self ) = @_;
+744-
+745-	return $self->{dataset};
+746-}
+747-
+748-######################################################################
+749-=pod
+750-
+
+=== LIST ID RETRIEVAL ===
+544:sub get_ids { shift->ids( @_ ) }
+545-sub ids
+546-{
+547-	my( $self , $offset , $count ) = @_;
+548-	
+549-	return $self->_get_records( $offset , $count, 1 );
+550-}
+551-
+552-
+553-######################################################################
+554-#
+555-# $bool = $list->_matches_none
+556-#
+557-######################################################################
+558-
+559-sub _matches_none
+560-{
+561-	my( $self ) = @_;
+562-
+563-	if( !defined $self->{ids} )
+564-	{
+565-		EPrints::abort( "Error: Calling _matches_none when {ids} not set\n" );
+566-	}
+567-
+568-	return( scalar @{$self->{ids}} == 0 );
+569-}
+570-
+571-######################################################################
+572-#
+573-# $bool = $list->_matches_all
+574-#
+575-######################################################################
+576-
+577-sub _matches_all
+578-{
+579-	my( $self ) = @_;
+580-
+581-	if( !defined $self->{ids} )
+582-	{
+583-		EPrints::abort( "Error: Calling _matches_all when {ids} not set\n" );
+584-	}
+585-
+586-	return( 0 ) if( !defined $self->{ids}->[0] );
+587-
+588-	return( $self->{ids}->[0] eq "ALL" );
+589-}
+590-
+591-######################################################################
+592-#
+593-# $ids/@dataobjs = $list->_get_records ( $offset, $count, $justids )
+594-#
+595-# Method which sessions getting objects or just ids.
+596-#
+597-######################################################################
+598-
+599-sub _get_records
+600-{
+601-	my ( $self , $offset , $count, $justids ) = @_;
+602-
+603-	$offset = $offset || 0;
+604-	# $count = $count || 1; # unspec. means ALL not 1.
+605-	$justids = $justids || 0;
+606-
+607-	my @ids;
+608-	if( defined $self->{ids} )
+609-	{
+
+=== DATABASE CACHE RETRIEVAL ===
+{
+	my( $self, $dataset, $id ) = @_;
+
+	return undef if !defined $id;
+
+	return ($self->get_dataobjs( $dataset, $id ))[0];
+}
+
+
+######################################################################
+=pod
+
+=item $items = $db->get_all( $dataset )
+
+Returns a reference to an array with all the <EPrints::DataObj>s from 
+the given C<$dataset>.
+
+=cut
+######################################################################
+
+sub get_all
+{
+	my ( $self , $dataset ) = @_;
+	return $self->_get( $dataset, 2 );
+}
+
+######################################################################
+=pod
+
+=item @ids = $db->get_cache_ids( $dataset, $cachemap, $offset, $count )
+
+Returns a list of C<$count> IDs from C<$cache_id> starting at 
+C<$offset> and in the order in the C<$cachemap>.
+
+=cut
+######################################################################
+
+sub get_cache_ids
+{
+	my( $self, $dataset, $cachemap, $offset, $count ) = @_;
+
+	my @ids;
+
+	my $Q_pos = $self->quote_identifier( "pos" );
+
+	my $sql = "SELECT ".$self->quote_identifier( $dataset->get_key_field->get_sql_name );
+	$sql .= " FROM ".$self->quote_identifier( $cachemap->get_sql_table_name );
+	$sql .= " WHERE $Q_pos > $offset";
+	if( defined $count )
+	{
+		$sql .= " AND $Q_pos <= ".($offset+$count);
+	}
+	$sql .= " ORDER BY ".$self->quote_identifier( "pos" )." ASC";
+
+	my $sth = $self->prepare( $sql );
+	$self->execute( $sth, $sql );
+
+	while(my $row = $sth->fetch)
+	{
+		push @ids, $row->[0];
+	}
+
+	return @ids;
+}
+
+######################################################################
+=pod
+
+=item @dataobjs = $db->get_dataobjs( $dataset, [ $id, $id, ... ] )
+
+Retrieves the records in C<$dataset> with the given C<$id>(s). If an 
+C<$id> doesn't exist in the database it will be ignored.
+
+=cut
+######################################################################
+
+sub get_dataobjs
+{
+	my( $self, $dataset, @ids ) = @_;
+
+	return () unless scalar @ids;
+
+	my @data = map { {} } @ids;
+
+	my $session = $self->{session};
+
+
+=== ORDERING TEST FILES ===
+total 48K
+-rw-rw-rw- 1 codespace codespace 113 Dec 14 22:51 ascending.log
+-rw-rw-rw- 1 codespace codespace  42 Dec 14 22:51 ascending.xml
+-rw-rw-rw- 1 codespace codespace 13K Dec 14 22:51 ascending_export.xml
+-rw-rw-rw- 1 codespace codespace 113 Dec 14 22:51 descending.log
+-rw-rw-rw- 1 codespace codespace  43 Dec 14 22:51 descending.xml
+-rw-rw-rw- 1 codespace codespace 13K Dec 14 22:51 descending_export.xml
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Toolbox.pm: OK
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

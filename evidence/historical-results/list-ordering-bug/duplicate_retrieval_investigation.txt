@@ -1,0 +1,157 @@
+=== COMPLETE OBJECT RETRIEVAL IMPLEMENTATION ===
+sub get_dataobjs
+{
+	my( $self, $dataset, @ids ) = @_;
+
+	return () unless scalar @ids;
+
+	my @data = map { {} } @ids;
+
+	my $session = $self->{session};
+
+	my $key_field = $dataset->get_key_field;
+	my $key_name = $key_field->get_name;
+
+	# we build a list of OR statements to retrieve records
+	my $Q_key_name = $self->quote_identifier( $key_name );
+	my $logic = "";
+	if( $key_field->isa( "EPrints::MetaField::Int" ) )
+	{
+		$logic = $Q_key_name . " IN (".join(',',map { $self->quote_int($_) } @ids).")";
+	}
+	else
+	{
+		$logic = $Q_key_name . " IN (".join(',',map { $self->quote_value($_) } @ids).")";
+	}
+
+	# we need to map the returned rows back to the input order
+	my $i = 0;
+	my %lookup = map { $_ => $i++ } @ids;
+
+	# work out which fields we need to retrieve
+	my @fields;
+	my @aux_fields;
+	foreach my $field ($dataset->get_fields)
+	{
+		next if $field->is_virtual;
+		# never retrieve secrets
+		next if $field->isa( "EPrints::MetaField::Secret" );
+
+		if( $field->get_property( "multiple" ) )
+		{
+			push @aux_fields, $field;
+		}
+		else
+		{
+			push @fields, $field;
+		}
+	}
+
+	# retrieve the data from the main dataset table
+	my $sql = "SELECT ".join(',',map {
+			$self->quote_identifier($_)
+		} map {
+			$_->get_sql_names
+		} @fields);
+	$sql .= " FROM ".$self->quote_identifier($dataset->get_sql_table_name);
+	$sql .= " WHERE $logic";
+
+	my $sth = $self->prepare( $sql );
+	$self->execute( $sth, $sql );
+
+	while(my @row = $sth->fetchrow_array)
+	{
+		my $epdata = {};
+		foreach my $field (@fields)
+		{
+			$epdata->{$field->{name}} = $field->value_from_sql_row( $session, \@row );
+		}
+		next if !defined $epdata->{$key_name} || !defined $lookup{$epdata->{$key_name}};
+		$data[$lookup{$epdata->{$key_name}}] = $epdata;
+	}
+
+	# retrieve the data from multiple fields
+	my $pos_field = EPrints::MetaField->new(
+		repository => $session->get_repository,
+		name => "pos",
+		type => "int" );
+	foreach my $field (@aux_fields)
+	{
+		my @fields = ($key_field, $pos_field, $field);
+		my $sql = "SELECT ".join(',',map {
+				$self->quote_identifier($_)
+			} map {
+				$_->get_sql_names
+			} @fields);
+		$sql .= " FROM ".$self->quote_identifier($dataset->get_sql_sub_table_name( $field ));
+		$sql .= " WHERE $logic";
+
+		# multiple values are always at least empty list
+		foreach my $epdata (@data)
+		{
+			$epdata->{$field->{name}} = [];
+		}
+
+		my $sth = $self->prepare( $sql );
+		$self->execute( $sth, $sql );
+		while(my @row = $sth->fetchrow_array)
+		{
+			my( $id, $pos ) = splice(@row,0,2);
+			my $value = $field->value_from_sql_row( $session, \@row );
+			$data[$lookup{$id}]->{$field->{name}}->[$pos] = $value;
+		}
+	}
+
+	# remove any objects that couldn't be retrieved
+	@data = grep { defined $_->{$key_name} } @data;
+
+	# convert the epdata into objects
+	foreach my $epdata (@data)
+	{
+		# this avoids a lot of calls to MetaField::set_value()
+		my $dataobj = $dataset->make_dataobj( {} );
+		$dataobj->{data} = $epdata;
+		$epdata = $dataobj;
+
+		foreach my $field ( $dataset->get_fields )
+		{
+			if( $field->isa( "EPrints::MetaField::Subobject" ) )
+			{
+				if( $field->{cache_during_load} )
+				{
+					$field->set_value( $dataobj, $dataobj->get_value( $field->name ) );
+				}
+			}
+		}
+	}
+
+	return @data;
+}
+
+######################################################################
+# 
+# $data = $db->_get ( $dataset, $mode, $param, $offset, $ntoreturn )
+#
+# Scary generic function to get records from the database and put
+# them together.
+#
+######################################################################
+
+
+=== DATABASE-SPECIFIC OVERRIDES ===
+perl_lib/EPrints/Database.pm:2546:sub get_dataobjs
+
+=== EXISTING OBJECT RETRIEVAL TESTS ===
+tests/03_set_value.pl:46:	is_deeply( $field->get_value( $eprint ), [qw( one two three five )], "set field removes duplicates");
+
+=== BASELINE IMPLEMENTATION DIFFERENCES ===
+
+=== VERIFY ORIGINAL LIST SOURCE ===
+perl_lib/EPrints/List.pm: OK
+
+=== VERIFY DATABASE INSTRUMENTATION ===
+PASS: Instrumentation unchanged
+
+=== GIT STATUS ===
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

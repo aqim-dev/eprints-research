@@ -1,0 +1,59 @@
+=== BACKUP APACHE CONFIGURATION ===
+Backup: /etc/apache2-backup-20261214-220846
+
+=== SWITCH TO PREFORK MPM ===
+Module mpm_event disabled.
+To activate the new configuration, you need to run:
+  service apache2 restart
+Considering conflict mpm_event for mpm_prefork:
+Considering conflict mpm_worker for mpm_prefork:
+Enabling module mpm_prefork.
+To activate the new configuration, you need to run:
+  service apache2 restart
+Module perl already enabled
+
+=== RESTRICT APACHE TO LOCALHOST ===
+Listen 127.0.0.1:80
+
+=== DISABLE DEFAULT WEBSITE ===
+Site 000-default disabled.
+To activate the new configuration, you need to run:
+  service apache2 reload
+
+=== CONFIGURE SERVER NAME ===
+ServerName localhost
+Enabling conf benchmark-servername.
+To activate the new configuration, you need to run:
+  service apache2 reload
+
+=== ENABLE EPRINTS CONFIGURATION ===
+Include /workspaces/eprints3.5/cfg/apache.conf
+Enabling conf eprints-benchmark.
+To activate the new configuration, you need to run:
+  service apache2 reload
+
+=== VALIDATE APACHE CONFIGURATION ===
+Syntax OK
+
+=== VERIFY VIRTUAL HOSTS ===
+VirtualHost configuration:
+*:80                   epbench.localhost (/workspaces/eprints3.5/cfg/apache/epbench.conf:9)
+ServerRoot: "/etc/apache2"
+Main DocumentRoot: "/var/www/html"
+Main ErrorLog: "/var/log/apache2/error.log"
+Mutex default: dir="/var/run/apache2/" mechanism=default 
+Mutex mpm-accept: using_defaults
+Mutex watchdog-callback: using_defaults
+PidFile: "/var/run/apache2/apache2.pid"
+Define: DUMP_VHOSTS
+Define: DUMP_RUN_CFG
+Define: MODPERL2
+User: name="www-data" id=33
+Group: name="www-data" id=33
+
+=== VERIFY MODULES ===
+ mpm_prefork_module (shared)
+ perl_module (shared)
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK

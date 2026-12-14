@@ -1,0 +1,44 @@
+=== VERIFY SOURCE INTEGRITY ===
+/workspaces/eprints-benchmark-results/duplicate-retrieval-bug/Database.pm.original: OK
+
+=== EXECUTE BENCHMARKS ===
+Run 1/4: original
+181 /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/retrieval_run_1_original.csv
+PASS: Run 1 completed
+Run 2/4: fixed
+181 /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/retrieval_run_2_fixed.csv
+PASS: Run 2 completed
+Run 3/4: fixed
+181 /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/retrieval_run_3_fixed.csv
+PASS: Run 3 completed
+Run 4/4: original
+181 /workspaces/eprints-benchmark-results/duplicate-retrieval-bug/retrieval_run_4_original.csv
+PASS: Run 4 completed
+
+=== RESTORE ORIGINAL SOURCE ===
+PASS: Original instrumentation restored
+
+=== ANALYZE BENCHMARK RESULTS ===
+
+Workload            Original ms     Fixed ms     Change %
+single                   5.1590       5.1980        +0.76
+unique_5                 5.6695       6.0740        +7.13
+unique_10                6.7971       7.1031        +4.50
+duplicates_10            6.0655       6.5460        +7.92
+duplicates_100           9.4115      15.3664       +63.27
+duplicates_500          21.4680      54.3624      +153.22
+
+=== 95TH PERCENTILE LATENCY ===
+single             original=5.7402 ms fixed=6.2975 ms
+unique_5           original=5.8447 ms fixed=7.1539 ms
+unique_10          original=10.4150 ms fixed=11.8823 ms
+duplicates_10      original=8.4661 ms fixed=7.4256 ms
+duplicates_100     original=13.9324 ms fixed=23.6459 ms
+duplicates_500     original=34.6637 ms fixed=75.9710 ms
+
+TOTAL: 720/720 verified samples
+
+=== FINAL SOURCE VERIFICATION ===
+PASS: Both database files verified
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

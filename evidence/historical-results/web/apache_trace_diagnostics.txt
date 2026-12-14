@@ -1,0 +1,84 @@
+=== APACHE LOG CONFIGURATION ===
+/tmp/eprints-apache-benchmark/apache2.conf:13:ErrorLog /tmp/eprints-apache-benchmark/log/error.log
+/tmp/eprints-apache-benchmark/apache2.conf:14:LogLevel warn
+/tmp/eprints-apache-benchmark/apache2.conf:31:CustomLog /tmp/eprints-apache-benchmark/log/access.log benchmark
+
+=== APACHE LOG FILES ===
+total 20K
+drwxr-x---+ 2 www-data www-data 4.0K Dec 14 22:14 .
+drwxr-x---+ 5 www-data www-data 4.0K Dec 14 22:14 ..
+-rw-r--rw-  1 www-data www-data 1.9K Dec 14 22:35 access.log
+-rw-r--rw-  1 www-data www-data 6.3K Dec 14 22:34 error.log
+
+=== APACHE ERROR LOG ===
+
+------------------------------------------------------------------
+EPrints System Error inducing stack dump
+ at /workspaces/eprints3.5/perl_lib/EPrints.pm line 214.
+	EPrints::abort("EPrints") called at /workspaces/eprints3.5/perl_lib/EPrints/Config.pm line 268
+	EPrints::Config::load_repository_config_module("epbench84") called at /workspaces/eprints3.5/perl_lib/EPrints/Repository.pm line 554
+	EPrints::Repository::load_config(EPrints::Repository=HASH(0x5a2cdf8651d8)) called at /workspaces/eprints3.5/perl_lib/EPrints/Repository.pm line 154
+	EPrints::Repository::new("EPrints::Repository", "epbench84", "db_connect", 0) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 758
+	EPrints::repository(EPrints=HASH(0x5a2cde1dfa58), "epbench84", "db_connect", 0) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 868
+	EPrints::load_repositories(EPrints=HASH(0x5a2cde1dfa58)) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 648
+	EPrints::post_config_handler(APR::Pool=SCALAR(0x5a2cddb9a5d0), APR::Pool=SCALAR(0x5a2cddb9a708), APR::Pool=SCALAR(0x5a2cde3c65b8), Apache2::ServerRec=SCALAR(0x5a2cddb9ab88)) called at -e line 0
+	eval {...} called at -e line 0
+[Mon Dec 14 22:14:36.748991 2026] [mpm_prefork:notice] [pid 226273] AH00163: Apache/2.4.58 (Ubuntu) mod_perl/2.0.13 Perl/v5.38.2 configured -- resuming normal operations
+[Mon Dec 14 22:14:36.749029 2026] [core:notice] [pid 226273] AH00094: Command line: '/usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf'
+[Mon Dec 14 22:16:51.133107 2026] [mpm_prefork:notice] [pid 226273] AH00169: caught SIGTERM, shutting down
+Subroutine run_people_with_views redefined at (eval 522) line 7.
+Subroutine run_display_first_authorname redefined at (eval 566) line 7.
+Subroutine run_authorname_with_link redefined at (eval 566) line 35.
+[Mon Dec 14 22:17:21.095934 2026] [:warn] [pid 227995] EPrints Warning! 'epbench84' is configured for port 80 but Apache has not been configured to listen on that port. To fix this add to your main Apache configuration file: Listen 80
+[Mon Dec 14 22:17:21.103287 2026] [perl:notice] [pid 227995] EPrints archives loaded: epbench84, epbench
+Subroutine run_people_with_views redefined at (eval 522) line 7.
+Subroutine run_display_first_authorname redefined at (eval 566) line 7.
+Subroutine run_authorname_with_link redefined at (eval 566) line 35.
+[Mon Dec 14 22:17:21.994000 2026] [:warn] [pid 228031] EPrints Warning! 'epbench84' is configured for port 80 but Apache has not been configured to listen on that port. To fix this add to your main Apache configuration file: Listen 80
+[Mon Dec 14 22:17:22.001024 2026] [perl:notice] [pid 228031] EPrints archives loaded: epbench84, epbench
+[Mon Dec 14 22:17:22.006586 2026] [mpm_prefork:notice] [pid 228031] AH00163: Apache/2.4.58 (Ubuntu) mod_perl/2.0.13 Perl/v5.38.2 configured -- resuming normal operations
+[Mon Dec 14 22:17:22.006606 2026] [core:notice] [pid 228031] AH00094: Command line: '/usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf'
+[Mon Dec 14 22:34:43.957616 2026] [mpm_prefork:notice] [pid 228031] AH00169: caught SIGTERM, shutting down
+Subroutine run_people_with_views redefined at (eval 522) line 7.
+Subroutine run_display_first_authorname redefined at (eval 566) line 7.
+Subroutine run_authorname_with_link redefined at (eval 566) line 35.
+[Mon Dec 14 22:34:45.935463 2026] [:warn] [pid 239060] EPrints Warning! 'epbench84' is configured for port 80 but Apache has not been configured to listen on that port. To fix this add to your main Apache configuration file: Listen 80
+[Mon Dec 14 22:34:45.938749 2026] [perl:notice] [pid 239060] EPrints archives loaded: epbench, epbench84
+Subroutine run_people_with_views redefined at (eval 522) line 7.
+Subroutine run_display_first_authorname redefined at (eval 566) line 7.
+Subroutine run_authorname_with_link redefined at (eval 566) line 35.
+[Mon Dec 14 22:34:46.824186 2026] [:warn] [pid 239094] EPrints Warning! 'epbench84' is configured for port 80 but Apache has not been configured to listen on that port. To fix this add to your main Apache configuration file: Listen 80
+[Mon Dec 14 22:34:46.827585 2026] [perl:notice] [pid 239094] EPrints archives loaded: epbench, epbench84
+[Mon Dec 14 22:34:46.834937 2026] [mpm_prefork:notice] [pid 239094] AH00163: Apache/2.4.58 (Ubuntu) mod_perl/2.0.13 Perl/v5.38.2 configured -- resuming normal operations
+[Mon Dec 14 22:34:46.834960 2026] [core:notice] [pid 239094] AH00094: Command line: '/usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf'
+
+=== APACHE PROCESS FILE DESCRIPTORS ===
+l-wx------ 1 www-data www-data 64 Dec 14 22:41 /proc/239094/fd/1 -> /dev/null
+l-wx------ 1 www-data www-data 64 Dec 14 22:41 /proc/239094/fd/2 -> /tmp/eprints-apache-benchmark/log/error.log
+
+=== APACHE WORKER FILE DESCRIPTORS ===
+Worker: 239108
+l-wx------ 1 www-data www-data 64 Dec 14 22:41 /proc/239108/fd/1 -> /dev/null
+l-wx------ 1 www-data www-data 64 Dec 14 22:41 /proc/239108/fd/2 -> /tmp/eprints-apache-benchmark/log/error.log
+Worker: 239109
+l-wx------ 1 www-data www-data 64 Dec 14 22:41 /proc/239109/fd/1 -> /dev/null
+l-wx------ 1 www-data www-data 64 Dec 14 22:41 /proc/239109/fd/2 -> /tmp/eprints-apache-benchmark/log/error.log
+
+=== EXISTING CACHE COUNT ===
+cachemaps
+6
+
+=== CACHEMAP STRUCTURE ===
+Field	Type	Null	Key	Default	Extra
+cachemapid	int(11)	NO	PRI	0	
+created	int(11)	YES	MUL	NULL	
+lastused	int(11)	YES	MUL	NULL	
+userid	int(11)	YES	MUL	NULL	
+searchexp	longtext	YES		NULL	
+oneshot	varchar(5)	YES	MUL	NULL	
+uuid	varchar(45)	YES	MUL	NULL	
+
+=== INSTRUMENTATION INTEGRITY ===
+PASS: Instrumentation unchanged
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

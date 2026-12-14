@@ -1,0 +1,431 @@
+=== EDITORIAL WORKFLOW CALLERS ===
+perl_lib/EPrints/BackCompatibility.pm-237-
+perl_lib/EPrints/BackCompatibility.pm-238-package EPrints::DataObj::User;
+perl_lib/EPrints/BackCompatibility.pm-239-
+perl_lib/EPrints/BackCompatibility.pm-240-sub can_edit { EPrints::deprecated; return $_[1]->in_editorial_scope_of( $_[0] ); }
+perl_lib/EPrints/BackCompatibility.pm-241-sub get_owned_eprints { EPrints::deprecated; return $_[0]->owned_eprints_list( dataset => $_[1] ); }
+perl_lib/EPrints/BackCompatibility.pm-242-sub get_editable_eprints
+perl_lib/EPrints/BackCompatibility.pm-243-{
+perl_lib/EPrints/BackCompatibility.pm-244-	EPrints::deprecated;
+perl_lib/EPrints/BackCompatibility.pm:245:	return $_[0]->editable_eprints_list(
+perl_lib/EPrints/BackCompatibility.pm-246-			dataset => $_[0]->{session}->dataset( "buffer" )
+perl_lib/EPrints/BackCompatibility.pm-247-		);
+perl_lib/EPrints/BackCompatibility.pm-248-}
+perl_lib/EPrints/BackCompatibility.pm-249-sub get_eprints
+perl_lib/EPrints/BackCompatibility.pm-250-{
+perl_lib/EPrints/BackCompatibility.pm-251-	EPrints::deprecated;
+perl_lib/EPrints/BackCompatibility.pm-252-	return $_[1]->search(
+perl_lib/EPrints/BackCompatibility.pm-253-			filters => [
+perl_lib/EPrints/BackCompatibility.pm-254-				{ meta_fields => ["userid"], value => $_[0] },
+perl_lib/EPrints/BackCompatibility.pm-255-			],
+perl_lib/EPrints/BackCompatibility.pm-256-		);
+perl_lib/EPrints/BackCompatibility.pm-257-}
+--
+perl_lib/EPrints/DataObj/User.pm-981-	$searchexp->add_field( $opts{dataset}->field( "userid" ), $self->id );
+perl_lib/EPrints/DataObj/User.pm-982-
+perl_lib/EPrints/DataObj/User.pm-983-	return $searchexp->perform_search;
+perl_lib/EPrints/DataObj/User.pm-984-}
+perl_lib/EPrints/DataObj/User.pm-985-
+perl_lib/EPrints/DataObj/User.pm-986-######################################################################
+perl_lib/EPrints/DataObj/User.pm-987-=pod
+perl_lib/EPrints/DataObj/User.pm-988-
+perl_lib/EPrints/DataObj/User.pm:989:=item $list = $user->editable_eprints_list( %opts )
+perl_lib/EPrints/DataObj/User.pm-990-
+perl_lib/EPrints/DataObj/User.pm-991-Returns a L<EPrints::List> of L<EPrints::DataObj::EPrint>s that match 
+perl_lib/EPrints/DataObj/User.pm-992-this user's editorial search expressions. If the user has no editorial 
+perl_lib/EPrints/DataObj/User.pm-993-scope a list of all eprints that match the given C<%opts> is returned.
+perl_lib/EPrints/DataObj/User.pm-994-
+perl_lib/EPrints/DataObj/User.pm-995-C<%opts> is passed to a L<EPrints::Search> which is used to filter the 
+perl_lib/EPrints/DataObj/User.pm-996-results. 
+perl_lib/EPrints/DataObj/User.pm-997-
+perl_lib/EPrints/DataObj/User.pm:998: $list = $user->editable_eprints_list(
+perl_lib/EPrints/DataObj/User.pm-999-     dataset => $repo->dataset( "buffer" ),
+perl_lib/EPrints/DataObj/User.pm-1000- );
+perl_lib/EPrints/DataObj/User.pm-1001-
+perl_lib/EPrints/DataObj/User.pm-1002-=cut
+perl_lib/EPrints/DataObj/User.pm-1003-######################################################################
+perl_lib/EPrints/DataObj/User.pm-1004-
+perl_lib/EPrints/DataObj/User.pm:1005:sub editable_eprints_list
+perl_lib/EPrints/DataObj/User.pm-1006-{
+perl_lib/EPrints/DataObj/User.pm-1007-	my( $self, %opts ) = @_;
+perl_lib/EPrints/DataObj/User.pm-1008-
+perl_lib/EPrints/DataObj/User.pm-1009-	$opts{dataset} = $self->{session}->dataset( "eprint" ) if !defined $opts{dataset};
+perl_lib/EPrints/DataObj/User.pm-1010-
+perl_lib/EPrints/DataObj/User.pm-1011-	if( !$self->is_set( 'editperms' ) )
+perl_lib/EPrints/DataObj/User.pm-1012-	{
+perl_lib/EPrints/DataObj/User.pm-1013-		return $opts{dataset}->search(
+perl_lib/EPrints/DataObj/User.pm-1014-			custom_order => "-datestamp",
+perl_lib/EPrints/DataObj/User.pm-1015-			%opts );
+perl_lib/EPrints/DataObj/User.pm-1016-	}
+perl_lib/EPrints/DataObj/User.pm-1017-
+--
+perl_lib/EPrints/DataObj/User.pm-1386-		return;
+perl_lib/EPrints/DataObj/User.pm-1387-	}
+perl_lib/EPrints/DataObj/User.pm-1388-		
+perl_lib/EPrints/DataObj/User.pm-1389-	my $origlangid = $self->{session}->get_langid;
+perl_lib/EPrints/DataObj/User.pm-1390-	
+perl_lib/EPrints/DataObj/User.pm-1391-	$self->{session}->change_lang( $self->get_value( "lang" ) );
+perl_lib/EPrints/DataObj/User.pm-1392-
+perl_lib/EPrints/DataObj/User.pm-1393-	# we're only interested in items under review (buffer)
+perl_lib/EPrints/DataObj/User.pm:1394:	my $list = $self->editable_eprints_list(
+perl_lib/EPrints/DataObj/User.pm-1395-			dataset => $self->{session}->dataset( "buffer" ),
+perl_lib/EPrints/DataObj/User.pm-1396-		);
+perl_lib/EPrints/DataObj/User.pm-1397-
+perl_lib/EPrints/DataObj/User.pm-1398-	if( $list->count > 0 || $self->get_value( "mailempty" ) eq 'TRUE' )
+perl_lib/EPrints/DataObj/User.pm-1399-	{
+perl_lib/EPrints/DataObj/User.pm-1400-		my $url = URI->new($self->{session}->get_repository->get_conf( "perl_url" )."/users/home");
+perl_lib/EPrints/DataObj/User.pm-1401-		$url->query_form(
+perl_lib/EPrints/DataObj/User.pm-1402-			screen => "User::Edit",
+perl_lib/EPrints/DataObj/User.pm-1403-			userid => $self->get_id
+perl_lib/EPrints/DataObj/User.pm-1404-		);
+perl_lib/EPrints/DataObj/User.pm-1405-		my $freqphrase = $self->{session}->html_phrase(
+perl_lib/EPrints/DataObj/User.pm-1406-			"lib/saved_search:".$freq ); # nb. reusing the SavedSearch.pm phrase
+--
+perl_lib/EPrints/Plugin/Screen/Review.pm-66-}
+perl_lib/EPrints/Plugin/Screen/Review.pm-67-
+perl_lib/EPrints/Plugin/Screen/Review.pm-68-sub perform_search
+perl_lib/EPrints/Plugin/Screen/Review.pm-69-{
+perl_lib/EPrints/Plugin/Screen/Review.pm-70-	my( $self ) = @_;
+perl_lib/EPrints/Plugin/Screen/Review.pm-71-
+perl_lib/EPrints/Plugin/Screen/Review.pm-72-	my $repo = $self->{session};
+perl_lib/EPrints/Plugin/Screen/Review.pm-73-
+perl_lib/EPrints/Plugin/Screen/Review.pm:74:	my $list = $repo->current_user->editable_eprints_list( filters => [
+perl_lib/EPrints/Plugin/Screen/Review.pm-75-		$self->get_filters,
+perl_lib/EPrints/Plugin/Screen/Review.pm-76-	]);
+perl_lib/EPrints/Plugin/Screen/Review.pm-77-	my $filter_list = $self->{processor}->{search}->perform_search;
+perl_lib/EPrints/Plugin/Screen/Review.pm-78-
+perl_lib/EPrints/Plugin/Screen/Review.pm-79-	return $list->intersect( $filter_list );
+perl_lib/EPrints/Plugin/Screen/Review.pm-80-}
+perl_lib/EPrints/Plugin/Screen/Review.pm-81-
+perl_lib/EPrints/Plugin/Screen/Review.pm-82-sub render_top_bar
+perl_lib/EPrints/Plugin/Screen/Review.pm-83-{
+perl_lib/EPrints/Plugin/Screen/Review.pm-84-	my( $self ) = @_;
+perl_lib/EPrints/Plugin/Screen/Review.pm-85-
+perl_lib/EPrints/Plugin/Screen/Review.pm-86-	my $session = $self->{session};
+
+=== TOOLBOX SEARCH FUNCTIONS ===
+		filesize => length($content),
+		_content => \$content,
+	});
+
+	if( !defined $file )
+	{
+		return( 1, [ "Could not write file $opts{filename}" ] );
+	}
+
+	$opts{document}->files_modified;
+
+	return( 0, "OK\n" );
+}
+
+sub tool_removeFile
+{
+	my( %opts ) = @_;
+
+	my @problems = ensure( \%opts, 'session', 'document', 'filename' );
+	return( 1, \@problems ) if( @problems );
+
+	my $file = $opts{document}->get_stored_file( $opts{filename} );
+
+	if( !defined $file )
+	{
+		return( 1, [ "File $opts{filename} not found." ] );
+	}
+
+	if( !$file->remove() )
+	{
+		return( 1, [ "Could not remove $opts{filename}." ] );
+	}
+
+	return( 0, "OK" );
+}
+
+sub tool_addDocument
+{
+	my( %opts ) = @_;
+
+	my @problems = ensure( \%opts, 'session', 'eprint' );
+	return( 1, \@problems ) if( @problems );
+
+	my $data = get_data( %opts );
+	my $xml = EPrints::XML::parse_xml_string( $data );
+	if( !defined $xml ) { return( 1, [ "Failed to parse XML" ] ); }
+
+	my $plugin = $opts{session}->plugin( "Import::XML" );
+	my $ds = $opts{session}->get_repository->get_dataset( "document" );
+	my $epdata = $plugin->xml_to_epdata( $ds, $xml->getDocumentElement );
+
+	$epdata->{eprintid} = $opts{eprint}->get_id;
+	my $document = EPrints::DataObj::Document->create_from_data( $opts{session}, $epdata, $ds );
+
+	if( !defined $document )
+	{
+		return( 1, [ "Could not add document." ] );
+	}
+
+	$opts{eprint}->generate_static;
+		
+	return( 0, $document->get_id."\n" );
+}
+
+
+sub _aux_tool_searchEprint
+{
+	my( %opts ) = @_;
+
+	my @problems = ensure( \%opts, 'session' );
+	return( 1, \@problems ) if( @problems );
+
+	my $data = get_data( %opts );
+	my $xml = EPrints::XML::parse_xml_string( $data );
+	if( !defined $xml ) { return( 1, [ "Failed to parse XML" ] ); }
+
+	my @kids = $xml->documentElement->getChildNodes;
+
+	my $order = $xml->documentElement->getAttribute( "order" );
+	$order = undef if $order eq "";
+
+	my $condition_top = undef;
+	foreach my $kid ( @kids )
+	{
+		next unless( EPrints::XML::is_dom( $kid, "Element" ) );
+		my $nodename = $kid->nodeName();
+		if( defined $condition_top )
+		{
+			return( 1, [ "Second search element: $nodename in <search> (there can be only one)" ] );
+		}
+		$condition_top = $kid;
+	}
+
+	if( !defined $condition_top )
+	{
+		return( 1, [ "No nodes found inside <search> (there must be only one)" ] );	
+	}
+	my $dataset = $opts{session}->get_repository->get_dataset( 'eprint' ); 
+	my( $conditions, $error ) = xml_to_conditions( $opts{session}, $dataset, $condition_top );
+	if( defined $error )
+	{
+		return( 1, [ $error ] );
+	}
+
+	return( 0, $conditions->process( $opts{session} ), $order );
+}
+	
+
+sub tool_idSearchEprints
+{
+	my( %opts ) = @_;
+
+	my( $rc, $value, $order ) = _aux_tool_searchEprint( %opts );
+
+	if( $rc ) { return( $rc, $value ); }
+
+	return( 0, join( "\n", @{$value} )."\n" );
+}
+
+
+sub tool_xmlSearchEprints
+{
+	my( %opts ) = @_;
+
+	my( $rc, $value, $order ) = _aux_tool_searchEprint( %opts );
+
+	if( $rc ) { return( $rc, $value ); }
+
+	my $dataset = $opts{session}->get_repository->get_dataset( 'eprint' ); 
+	my $list = EPrints::List->new( 
+		session => $opts{session},
+		dataset => $dataset,
+		ids => $value,
+		keep_cache=>1,
+		order => $order );
+
+	my $plugin = $opts{session}->plugin( "Export::XML" );
+
+	return( 0, $plugin->output_list( list=>$list ) );
+}
+
+
+sub xml_to_conditions
+{
+	my( $session, $dataset, $xml ) = @_;
+
+
+=== TOOLBOX EXTERNAL CALLERS ===
+bin/toolbox:192:my $fn_name = "EPrints::Toolbox::tool_".$cmd;
+cgi/toolbox/toolbox:86:my $fn_name = "EPrints::Toolbox::tool_".$cmd;
+perl_lib/EPrints/Toolbox.pm:305:sub _aux_tool_searchEprint
+perl_lib/EPrints/Toolbox.pm:352:	my( $rc, $value, $order ) = _aux_tool_searchEprint( %opts );
+perl_lib/EPrints/Toolbox.pm:364:	my( $rc, $value, $order ) = _aux_tool_searchEprint( %opts );
+
+=== CUSTOM SEARCH FILTERING ===
+
+sub allow_export { return 0; }
+
+sub action_export
+{
+	my( $self ) = @_;
+
+	$self->run_search;
+
+	$self->{processor}->{search_subscreen} = "export";
+
+	return;
+}
+
+sub allow_search { return 1; }
+
+sub action_search
+{
+	my( $self ) = @_;
+
+	$self->{processor}->{search_subscreen} = "results";
+
+	$self->run_search;
+}
+
+sub allow_update { return 1; }
+
+sub action_update
+{
+	my( $self ) = @_;
+
+	$self->{processor}->{search_subscreen} = "form";
+}
+
+sub allow_newsearch { return 1; }
+
+sub action_newsearch
+{
+	my( $self ) = @_;
+
+	$self->{processor}->{search}->clear;
+
+	$self->{processor}->{search_subscreen} = "form";
+}
+
+sub run_search
+{
+	my( $self ) = @_;
+	my $list = $self->{processor}->{search}->perform_search();
+	my $error = $self->{processor}->{search}->{error};
+	if( defined $error )
+	{	
+		$self->{processor}->add_message( "error", $error );
+		$self->{processor}->{search_subscreen} = "form";
+	}
+
+	# we want to filter the search results by an arbitrary criteria
+	my $dataset_id = $list->{dataset}->base_id();
+	my $v = $self->{session}->get_conf( "login_required_for_${dataset_id}s", "enable" ); #if defined, callback function can be called, if set to 1 will hide abstracts to non-logged in users
+
+	my $fn = $self->{session}->get_conf( "${dataset_id}s_access_restrictions_callback" );
+	if( $v && defined $fn )
+	{
+		# if we are here then access to abstracts/search results etc are restricted by way of a callback fn
+		my $sconf = $self->{processor}->{sconf};
+		my $mode = $sconf->{mode} || "search";
+
+		my $user = $self->{session}->current_user;
+		my @ids;
+		$list->map( sub
+		{
+			my( $session, $dataset, $item ) = @_;
+			my $rv = &{$fn}( $item, $user, $mode );
+			push @ids, $item->get_id() if $rv != 0;
+			# print STDERR "[" . $item->get_id() . "]=[$rv]\n";
+		} );
+		$list = EPrints::List->new( session => $list->{session}, dataset => $list->{dataset}, ids => \@ids, order => $list->{order} );
+	}
+
+	if( $list->count == 0 && !$self->{processor}->{search}->{show_zero_results} )
+	{
+		$self->{processor}->add_message( "warning",
+			$self->{session}->html_phrase(
+				"lib/searchexpression:noresults") );
+		$self->{processor}->{search_subscreen} = "form";
+	}
+
+	$self->{processor}->{results} = $list;
+}	
+
+sub search_dataset
+
+=== LIST REORDER CALLERS ===
+perl_lib/EPrints/DataObj/Entity.pm-456-	foreach $group ( keys %$eprint_ids )
+perl_lib/EPrints/DataObj/Entity.pm-457-	{
+perl_lib/EPrints/DataObj/Entity.pm-458-		$lists->{$group} = $dataset->list( $eprint_ids->{$group} );
+perl_lib/EPrints/DataObj/Entity.pm-459-		if ( $order )
+perl_lib/EPrints/DataObj/Entity.pm-460-		{
+perl_lib/EPrints/DataObj/Entity.pm:461:			$lists->{$group} = $lists->{$group}->reorder( $order );
+perl_lib/EPrints/DataObj/Entity.pm-462-		}
+perl_lib/EPrints/DataObj/Entity.pm-463-	}
+perl_lib/EPrints/DataObj/Entity.pm-464-
+perl_lib/EPrints/DataObj/Entity.pm-465-	return $lists;
+perl_lib/EPrints/DataObj/Entity.pm-466-}
+perl_lib/EPrints/DataObj/Entity.pm-467-
+perl_lib/EPrints/DataObj/Entity.pm-468-#####################################################################
+perl_lib/EPrints/DataObj/Entity.pm-469-=pod
+--
+perl_lib/EPrints/List.pm-23-
+perl_lib/EPrints/List.pm-24-=head2 SYNOPSIS
+perl_lib/EPrints/List.pm-25-
+perl_lib/EPrints/List.pm-26-	$list = $search->execute();
+perl_lib/EPrints/List.pm-27-
+perl_lib/EPrints/List.pm:28:	$new_list = $list->reorder( "-creation_date" ); # makes a new list ordered by reverse order creation_date
+perl_lib/EPrints/List.pm-29-
+perl_lib/EPrints/List.pm-30-	$new_list = $list->union( $list2, "creation_date" ) # makes a new list by adding the contents of $list to $list2. the resulting list is ordered by "creation_date"
+perl_lib/EPrints/List.pm-31-
+perl_lib/EPrints/List.pm-32-	$new_list = $list->remainder( $list2, "title" ); # makes a new list by removing the contents of $list2 from $list orders the resulting list by title
+perl_lib/EPrints/List.pm-33-
+perl_lib/EPrints/List.pm-34-	$n = $list->count() # returns the number of items in the list
+perl_lib/EPrints/List.pm-35-
+perl_lib/EPrints/List.pm-36-	@dataobjs = $list->slice( 0, 20 );  #get the first 20 DataObjs from the list in an array
+--
+perl_lib/EPrints/List.pm-164-
+perl_lib/EPrints/List.pm-165-
+perl_lib/EPrints/List.pm-166-######################################################################
+perl_lib/EPrints/List.pm-167-=pod
+perl_lib/EPrints/List.pm-168-
+perl_lib/EPrints/List.pm:169:=item $new_list = $list->reorder( $new_order );
+perl_lib/EPrints/List.pm-170-
+perl_lib/EPrints/List.pm-171-Returns a new list from this one, but sorted using ordering defined in
+perl_lib/EPrints/List.pm-172-the string C<$new_order>.
+perl_lib/EPrints/List.pm-173-
+perl_lib/EPrints/List.pm-174-The following example re-orders the list in reverse order based on
+perl_lib/EPrints/List.pm-175-C<datestamp>.  I.e. the date an L<EPrints::DataObj::EPrint> is first
+perl_lib/EPrints/List.pm-176-moved to the live archive.
+perl_lib/EPrints/List.pm-177-
+perl_lib/EPrints/List.pm:178:	$new_list = $list->reorder( "-datestamp" ); #
+perl_lib/EPrints/List.pm-179-
+perl_lib/EPrints/List.pm-180-=cut
+perl_lib/EPrints/List.pm-181-######################################################################
+perl_lib/EPrints/List.pm-182-
+perl_lib/EPrints/List.pm-183-sub reorder
+perl_lib/EPrints/List.pm-184-{
+perl_lib/EPrints/List.pm-185-	my( $self, $new_order ) = @_;
+perl_lib/EPrints/List.pm-186-
+--
+perl_lib/EPrints/Paginate/Columns.pm-97-	if( EPrints::Utils::is_set( $sort_order ) )
+perl_lib/EPrints/Paginate/Columns.pm-98-	{
+perl_lib/EPrints/Paginate/Columns.pm-99-		$newopts{params}{ $basename."order" } = $sort_order;
+perl_lib/EPrints/Paginate/Columns.pm-100-		if( !$opts{custom_order} )
+perl_lib/EPrints/Paginate/Columns.pm-101-		{
+perl_lib/EPrints/Paginate/Columns.pm:102:			$list = $list->reorder( $sort_order );
+perl_lib/EPrints/Paginate/Columns.pm-103-		}
+perl_lib/EPrints/Paginate/Columns.pm-104-	}
+perl_lib/EPrints/Paginate/Columns.pm-105-
+perl_lib/EPrints/Paginate/Columns.pm-106-	my $header_info = {
+perl_lib/EPrints/Paginate/Columns.pm-107-		headings => [],
+perl_lib/EPrints/Paginate/Columns.pm-108-	};
+perl_lib/EPrints/Paginate/Columns.pm-109-
+perl_lib/EPrints/Paginate/Columns.pm-110-	my $len = scalar(@{$opts{columns}});
+
+=== EDITORIAL SCREEN FILES ===
+perl_lib/EPrints/Plugin/Screen/Review.pm
+
+=== INSTRUMENTATION INTEGRITY ===
+Database.pm: PASS
+mysql.pm: PASS
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

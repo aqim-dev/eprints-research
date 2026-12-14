@@ -1,0 +1,152 @@
+[1/150] mariadb  config=500      records=  2834 run=3 time=0.019712s PASS
+[2/150] mysql84  config=2000     records= 10000 run=3 time=0.134203s PASS
+[3/150] mysql84  config=1        records=100000 run=4 time=139.294549s PASS
+[4/150] mariadb  config=baseline records=  2834 run=2 time=1.303459s PASS
+[5/150] mysql84  config=500      records=  2834 run=1 time=0.039266s PASS
+[6/150] mariadb  config=baseline records=  2834 run=5 time=1.151839s PASS
+[7/150] mysql84  config=2000     records= 10000 run=4 time=0.119948s PASS
+[8/150] mariadb  config=2000     records=100000 run=5 time=0.430256s PASS
+[9/150] mariadb  config=500      records=  2834 run=2 time=0.019047s PASS
+[10/150] mariadb  config=2000     records=  2834 run=1 time=0.016287s PASS
+[11/150] mariadb  config=2000     records=100000 run=4 time=0.460876s PASS
+[12/150] mysql84  config=500      records=100000 run=3 time=1.395676s PASS
+[13/150] mariadb  config=1000     records=100000 run=1 time=0.451225s PASS
+[14/150] mysql84  config=500      records=100000 run=4 time=1.665390s PASS
+[15/150] mariadb  config=1        records= 10000 run=2 time=3.483311s PASS
+[16/150] mariadb  config=1000     records= 10000 run=5 time=0.069678s PASS
+[17/150] mariadb  config=baseline records= 10000 run=1 time=3.398697s PASS
+[18/150] mariadb  config=2000     records=  2834 run=3 time=0.015132s PASS
+[19/150] mariadb  config=1000     records=  2834 run=5 time=0.017919s PASS
+[20/150] mariadb  config=2000     records= 10000 run=3 time=0.056552s PASS
+[21/150] mariadb  config=500      records= 10000 run=2 time=0.064717s PASS
+[22/150] mariadb  config=baseline records=  2834 run=4 time=0.923137s PASS
+[23/150] mariadb  config=baseline records=100000 run=4 time=33.525300s PASS
+[24/150] mariadb  config=baseline records=100000 run=3 time=33.560986s PASS
+[25/150] mariadb  config=500      records=  2834 run=5 time=0.019455s PASS
+[26/150] mysql84  config=1000     records= 10000 run=5 time=0.115995s PASS
+[27/150] mysql84  config=2000     records=  2834 run=2 time=0.029304s PASS
+[28/150] mysql84  config=2000     records=100000 run=1 time=0.931555s PASS
+[29/150] mysql84  config=baseline records= 10000 run=4 time=13.873616s PASS
+[30/150] mariadb  config=1000     records= 10000 run=1 time=0.064400s PASS
+[31/150] mysql84  config=1        records= 10000 run=3 time=13.529820s PASS
+[32/150] mariadb  config=500      records= 10000 run=1 time=0.068405s PASS
+[33/150] mariadb  config=1        records=100000 run=4 time=34.341979s PASS
+[34/150] mariadb  config=1000     records= 10000 run=3 time=0.056311s PASS
+[35/150] mysql84  config=1000     records=  2834 run=3 time=0.029593s PASS
+[36/150] mariadb  config=1        records=  2834 run=3 time=0.949386s PASS
+[37/150] mysql84  config=500      records=  2834 run=2 time=0.041170s PASS
+[38/150] mariadb  config=baseline records=100000 run=1 time=33.234908s PASS
+[39/150] mariadb  config=1        records= 10000 run=5 time=3.334694s PASS
+[40/150] mariadb  config=1        records=  2834 run=5 time=0.937300s PASS
+[41/150] mysql84  config=1        records=100000 run=2 time=133.177377s PASS
+[42/150] mariadb  config=baseline records=  2834 run=3 time=1.198164s PASS
+[43/150] mysql84  config=1        records=  2834 run=4 time=4.010519s PASS
+[44/150] mysql84  config=500      records= 10000 run=2 time=0.131847s PASS
+[45/150] mariadb  config=2000     records= 10000 run=2 time=0.055068s PASS
+[46/150] mysql84  config=500      records=100000 run=5 time=1.848396s PASS
+[47/150] mariadb  config=2000     records=  2834 run=5 time=0.017861s PASS
+[48/150] mariadb  config=2000     records=  2834 run=4 time=0.017273s PASS
+[49/150] mariadb  config=1000     records=  2834 run=1 time=0.017327s PASS
+[50/150] mysql84  config=500      records=  2834 run=4 time=0.047354s PASS
+[51/150] mariadb  config=500      records= 10000 run=5 time=0.067785s PASS
+[52/150] mariadb  config=2000     records=100000 run=1 time=0.561753s PASS
+[53/150] mysql84  config=500      records= 10000 run=3 time=0.147261s PASS
+[54/150] mariadb  config=1000     records=100000 run=2 time=0.418203s PASS
+[55/150] mariadb  config=1000     records= 10000 run=4 time=0.061791s PASS
+[56/150] mariadb  config=1000     records=100000 run=4 time=0.815344s PASS
+[57/150] mysql84  config=500      records=100000 run=2 time=1.394038s PASS
+[58/150] mysql84  config=2000     records=  2834 run=1 time=0.038869s PASS
+[59/150] mysql84  config=1000     records=  2834 run=1 time=0.031169s PASS
+[60/150] mariadb  config=2000     records=100000 run=2 time=0.392000s PASS
+[61/150] mysql84  config=2000     records= 10000 run=5 time=0.093576s PASS
+[62/150] mariadb  config=1000     records=100000 run=5 time=0.452855s PASS
+[63/150] mysql84  config=baseline records=  2834 run=3 time=4.246281s PASS
+[64/150] mysql84  config=baseline records=  2834 run=1 time=4.073468s PASS
+[65/150] mysql84  config=2000     records=  2834 run=4 time=0.074039s PASS
+[66/150] mysql84  config=1000     records=100000 run=5 time=1.121868s PASS
+[67/150] mysql84  config=2000     records=  2834 run=3 time=0.030342s PASS
+[68/150] mysql84  config=1        records=  2834 run=1 time=3.972603s PASS
+[69/150] mysql84  config=1        records=100000 run=1 time=139.757091s PASS
+[70/150] mysql84  config=2000     records=100000 run=3 time=1.210528s PASS
+[71/150] mysql84  config=2000     records= 10000 run=2 time=0.120858s PASS
+[72/150] mariadb  config=500      records=100000 run=2 time=0.688497s PASS
+[73/150] mysql84  config=1        records=  2834 run=2 time=4.291304s PASS
+[74/150] mariadb  config=baseline records=  2834 run=1 time=0.990909s PASS
+[75/150] mysql84  config=500      records=  2834 run=5 time=0.037319s PASS
+[76/150] mariadb  config=baseline records=100000 run=2 time=33.245806s PASS
+[77/150] mysql84  config=baseline records=100000 run=1 time=133.894725s PASS
+[78/150] mysql84  config=1        records= 10000 run=1 time=12.644090s PASS
+[79/150] mysql84  config=1        records= 10000 run=4 time=12.548299s PASS
+[80/150] mariadb  config=2000     records= 10000 run=4 time=0.055666s PASS
+[81/150] mysql84  config=1        records=100000 run=3 time=133.928882s PASS
+[82/150] mysql84  config=1000     records= 10000 run=4 time=0.121335s PASS
+[83/150] mysql84  config=baseline records= 10000 run=1 time=13.561283s PASS
+[84/150] mysql84  config=1        records= 10000 run=5 time=13.934277s PASS
+[85/150] mariadb  config=500      records=100000 run=5 time=0.581525s PASS
+[86/150] mariadb  config=1000     records=  2834 run=2 time=0.018486s PASS
+[87/150] mysql84  config=2000     records=100000 run=2 time=1.009417s PASS
+[88/150] mariadb  config=500      records=  2834 run=4 time=0.020520s PASS
+[89/150] mariadb  config=2000     records= 10000 run=5 time=0.071914s PASS
+[90/150] mysql84  config=1000     records= 10000 run=3 time=0.103116s PASS
+[91/150] mariadb  config=1000     records= 10000 run=2 time=0.060990s PASS
+[92/150] mariadb  config=2000     records= 10000 run=1 time=0.055301s PASS
+[93/150] mysql84  config=baseline records=100000 run=5 time=133.606699s PASS
+[94/150] mysql84  config=1        records=  2834 run=3 time=3.810839s PASS
+[95/150] mysql84  config=1000     records= 10000 run=1 time=0.131265s PASS
+[96/150] mysql84  config=1000     records= 10000 run=2 time=0.101535s PASS
+[97/150] mariadb  config=1        records= 10000 run=3 time=3.780461s PASS
+[98/150] mysql84  config=baseline records=  2834 run=5 time=4.272087s PASS
+[99/150] mysql84  config=1000     records=100000 run=2 time=1.032229s PASS
+[100/150] mysql84  config=500      records= 10000 run=4 time=0.123403s PASS
+[101/150] mysql84  config=500      records=100000 run=1 time=1.345637s PASS
+[102/150] mysql84  config=baseline records=100000 run=2 time=129.641538s PASS
+[103/150] mariadb  config=1        records=100000 run=2 time=34.020072s PASS
+[104/150] mariadb  config=1000     records=  2834 run=4 time=0.019121s PASS
+[105/150] mariadb  config=500      records= 10000 run=4 time=0.082859s PASS
+[106/150] mysql84  config=2000     records=  2834 run=5 time=0.032047s PASS
+[107/150] mariadb  config=500      records= 10000 run=3 time=0.063858s PASS
+[108/150] mysql84  config=baseline records= 10000 run=3 time=13.915741s PASS
+[109/150] mysql84  config=500      records=  2834 run=3 time=0.038524s PASS
+[110/150] mysql84  config=2000     records=100000 run=5 time=0.901579s PASS
+[111/150] mysql84  config=500      records= 10000 run=1 time=0.152269s PASS
+[112/150] mysql84  config=1000     records=  2834 run=4 time=0.040298s PASS
+[113/150] mysql84  config=1        records=  2834 run=5 time=3.683018s PASS
+[114/150] mysql84  config=2000     records=100000 run=4 time=0.866856s PASS
+[115/150] mysql84  config=baseline records=100000 run=4 time=134.840608s PASS
+[116/150] mysql84  config=500      records= 10000 run=5 time=0.122214s PASS
+[117/150] mariadb  config=1000     records=100000 run=3 time=0.509734s PASS
+[118/150] mariadb  config=500      records=100000 run=1 time=0.490376s PASS
+[119/150] mariadb  config=baseline records=100000 run=5 time=32.458048s PASS
+[120/150] mysql84  config=baseline records= 10000 run=2 time=14.385143s PASS
+[121/150] mariadb  config=2000     records=100000 run=3 time=0.417076s PASS
+[122/150] mariadb  config=1        records=100000 run=1 time=32.883441s PASS
+[123/150] mysql84  config=baseline records= 10000 run=5 time=14.016223s PASS
+[124/150] mysql84  config=1000     records=100000 run=1 time=1.135861s PASS
+[125/150] mysql84  config=1000     records=  2834 run=2 time=0.031939s PASS
+[126/150] mysql84  config=1000     records=  2834 run=5 time=0.033494s PASS
+[127/150] mysql84  config=1        records= 10000 run=2 time=13.282125s PASS
+[128/150] mysql84  config=2000     records= 10000 run=1 time=0.118329s PASS
+[129/150] mariadb  config=baseline records= 10000 run=3 time=3.603081s PASS
+[130/150] mysql84  config=1000     records=100000 run=4 time=1.201015s PASS
+[131/150] mariadb  config=1        records=100000 run=3 time=33.143530s PASS
+[132/150] mariadb  config=500      records=100000 run=4 time=0.469375s PASS
+[133/150] mariadb  config=1        records=  2834 run=2 time=0.910672s PASS
+[134/150] mariadb  config=1000     records=  2834 run=3 time=0.016106s PASS
+[135/150] mysql84  config=1        records=100000 run=5 time=129.852114s PASS
+[136/150] mysql84  config=1000     records=100000 run=3 time=1.446107s PASS
+[137/150] mariadb  config=baseline records= 10000 run=4 time=3.235441s PASS
+[138/150] mariadb  config=1        records=100000 run=5 time=32.687684s PASS
+[139/150] mariadb  config=500      records=  2834 run=1 time=0.017887s PASS
+[140/150] mariadb  config=baseline records= 10000 run=2 time=3.166456s PASS
+[141/150] mariadb  config=1        records=  2834 run=1 time=0.981350s PASS
+[142/150] mysql84  config=baseline records=  2834 run=2 time=4.079004s PASS
+[143/150] mariadb  config=1        records= 10000 run=1 time=3.602574s PASS
+[144/150] mariadb  config=500      records=100000 run=3 time=0.500003s PASS
+[145/150] mariadb  config=2000     records=  2834 run=2 time=0.017330s PASS
+[146/150] mariadb  config=baseline records= 10000 run=5 time=3.230326s PASS
+[147/150] mariadb  config=1        records=  2834 run=4 time=0.883204s PASS
+[148/150] mysql84  config=baseline records=100000 run=3 time=131.819187s PASS
+[149/150] mysql84  config=baseline records=  2834 run=4 time=3.624494s PASS
+[150/150] mariadb  config=1        records= 10000 run=4 time=3.504073s PASS
+Optimized source restored and verified.
+All profiling experiments completed.

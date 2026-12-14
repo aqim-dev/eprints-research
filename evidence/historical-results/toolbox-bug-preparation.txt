@@ -1,0 +1,44 @@
+=== VERIFY ORIGINAL TOOLBOX ===
+PASS: Toolbox matches committed source
+
+=== PREPARE PROPOSED FIX ===
+PASS: Both proposed corrections prepared
+
+=== REVIEW PROPOSED FIX ===
+--- /workspaces/eprints-benchmark-results/toolbox-bug/Toolbox.pm.original	2026-12-14 22:47:36.342538884 +0000
++++ /workspaces/eprints-benchmark-results/toolbox-bug/Toolbox.pm.fixed	2026-12-14 22:47:36.371538882 +0000
+@@ -316,7 +316,7 @@
+ 	my @kids = $xml->documentElement->getChildNodes;
+ 
+ 	my $order = $xml->documentElement->getAttribute( "order" );
+-	$order = undef if $order eq "";
++	$order = undef if !defined($order) || $order eq "";
+ 
+ 	my $condition_top = undef;
+ 	foreach my $kid ( @kids )
+@@ -341,7 +341,14 @@
+ 		return( 1, [ $error ] );
+ 	}
+ 
+-	return( 0, $conditions->process( $opts{session} ), $order );
++	return(
++                0,
++                $conditions->process(
++                        session => $opts{session},
++                        dataset => $dataset,
++                ),
++                $order
++        );
+ }
+ 	
+ 
+
+=== SAVE ORIGINAL CHECKSUM ===
+
+=== VERIFY ORIGINAL SOURCE ===
+perl_lib/EPrints/Toolbox.pm: OK
+
+=== VERIFY EXISTING INSTRUMENTATION ===
+PASS: Existing instrumentation unchanged
+ M perl_lib/EPrints/Database.pm
+ M perl_lib/EPrints/Database/mysql.pm

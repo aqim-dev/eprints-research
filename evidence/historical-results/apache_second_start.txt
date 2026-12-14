@@ -1,0 +1,99 @@
+=== SECURE DATABASE CONFIGURATIONS ===
+# file: archives/epbench/cfg/cfg.d/database.pl
+# owner: codespace
+# group: codespace
+user::rw-
+user:www-data:r--
+group::---
+mask::r--
+other::---
+
+PASS: epbench
+# file: archives/epbench84/cfg/cfg.d/database.pl
+# owner: codespace
+# group: codespace
+user::rw-
+user:www-data:r--
+group::---
+mask::r--
+other::---
+
+PASS: epbench84
+
+=== START ISOLATED APACHE ===
+
+=== APACHE PROCESSES ===
+ 228031       1 www-data www-data 142848 /usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf -k start
+ 228051  228031 www-data www-data 131844 /usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf -k start
+ 228052  228031 www-data www-data 131844 /usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf -k start
+
+=== LISTENING ADDRESS ===
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      511        127.0.0.1:8080      0.0.0.0:*    users:(("/usr/sbin/apach",pid=228052,fd=3),("/usr/sbin/apach",pid=228051,fd=3),("/usr/sbin/apach",pid=228031,fd=3))
+
+=== FIRST HTTP REQUEST ===
+HTTP status: 200
+Total time: 0.070805s
+Response size: 19832 bytes
+
+=== RESPONSE TITLE ===
+    <title>Welcome to EPrints Performance Benchmark - EPrints Performance Benchmark</title>
+
+=== APACHE ERROR LOG ===
+
+------------------------------------------------------------------
+----------- EPrints System Error 2026-12-14T22:14:36Z ------------
+------------------------------------------------------------------
+Error in configuration:
+Error opening '/workspaces/eprints3.5/archives/epbench84/cfg/cfg.d/database.pl': Permission denied
+
+------------------------------------------------------------------
+EPrints System Error inducing stack dump
+ at /workspaces/eprints3.5/perl_lib/EPrints.pm line 214.
+	EPrints::abort("EPrints") called at /workspaces/eprints3.5/perl_lib/EPrints/Config.pm line 268
+	EPrints::Config::load_repository_config_module("epbench84") called at /workspaces/eprints3.5/perl_lib/EPrints/Repository.pm line 554
+	EPrints::Repository::load_config(EPrints::Repository=HASH(0x5a2ce0d3a748)) called at /workspaces/eprints3.5/perl_lib/EPrints/Repository.pm line 154
+	EPrints::Repository::new("EPrints::Repository", "epbench84", "db_connect", 0) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 758
+	EPrints::repository(EPrints=HASH(0x5a2cde044a88), "epbench84", "db_connect", 0) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 868
+	EPrints::load_repositories(EPrints=HASH(0x5a2cde044a88)) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 648
+	EPrints::post_config_handler(APR::Pool=SCALAR(0x5a2cddb57c60), APR::Pool=SCALAR(0x5a2cddb57d98), APR::Pool=SCALAR(0x5a2cddb2a868), Apache2::ServerRec=SCALAR(0x5a2cddb585f0)) called at -e line 0
+	eval {...} called at -e line 0
+
+------------------------------------------------------------------
+----------- EPrints System Error 2026-12-14T22:14:36Z ------------
+------------------------------------------------------------------
+Error in configuration:
+Error opening '/workspaces/eprints3.5/archives/epbench84/cfg/cfg.d/database.pl': Permission denied
+
+------------------------------------------------------------------
+EPrints System Error inducing stack dump
+ at /workspaces/eprints3.5/perl_lib/EPrints.pm line 214.
+	EPrints::abort("EPrints") called at /workspaces/eprints3.5/perl_lib/EPrints/Config.pm line 268
+	EPrints::Config::load_repository_config_module("epbench84") called at /workspaces/eprints3.5/perl_lib/EPrints/Repository.pm line 554
+	EPrints::Repository::load_config(EPrints::Repository=HASH(0x5a2cdf8651d8)) called at /workspaces/eprints3.5/perl_lib/EPrints/Repository.pm line 154
+	EPrints::Repository::new("EPrints::Repository", "epbench84", "db_connect", 0) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 758
+	EPrints::repository(EPrints=HASH(0x5a2cde1dfa58), "epbench84", "db_connect", 0) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 868
+	EPrints::load_repositories(EPrints=HASH(0x5a2cde1dfa58)) called at /workspaces/eprints3.5/perl_lib/EPrints.pm line 648
+	EPrints::post_config_handler(APR::Pool=SCALAR(0x5a2cddb9a5d0), APR::Pool=SCALAR(0x5a2cddb9a708), APR::Pool=SCALAR(0x5a2cde3c65b8), Apache2::ServerRec=SCALAR(0x5a2cddb9ab88)) called at -e line 0
+	eval {...} called at -e line 0
+[Mon Dec 14 22:14:36.748991 2026] [mpm_prefork:notice] [pid 226273] AH00163: Apache/2.4.58 (Ubuntu) mod_perl/2.0.13 Perl/v5.38.2 configured -- resuming normal operations
+[Mon Dec 14 22:14:36.749029 2026] [core:notice] [pid 226273] AH00094: Command line: '/usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf'
+[Mon Dec 14 22:16:51.133107 2026] [mpm_prefork:notice] [pid 226273] AH00169: caught SIGTERM, shutting down
+Subroutine run_people_with_views redefined at (eval 522) line 7.
+Subroutine run_display_first_authorname redefined at (eval 566) line 7.
+Subroutine run_authorname_with_link redefined at (eval 566) line 35.
+[Mon Dec 14 22:17:21.095934 2026] [:warn] [pid 227995] EPrints Warning! 'epbench84' is configured for port 80 but Apache has not been configured to listen on that port. To fix this add to your main Apache configuration file: Listen 80
+[Mon Dec 14 22:17:21.103287 2026] [perl:notice] [pid 227995] EPrints archives loaded: epbench84, epbench
+Subroutine run_people_with_views redefined at (eval 522) line 7.
+Subroutine run_display_first_authorname redefined at (eval 566) line 7.
+Subroutine run_authorname_with_link redefined at (eval 566) line 35.
+[Mon Dec 14 22:17:21.994000 2026] [:warn] [pid 228031] EPrints Warning! 'epbench84' is configured for port 80 but Apache has not been configured to listen on that port. To fix this add to your main Apache configuration file: Listen 80
+[Mon Dec 14 22:17:22.001024 2026] [perl:notice] [pid 228031] EPrints archives loaded: epbench84, epbench
+[Mon Dec 14 22:17:22.006586 2026] [mpm_prefork:notice] [pid 228031] AH00163: Apache/2.4.58 (Ubuntu) mod_perl/2.0.13 Perl/v5.38.2 configured -- resuming normal operations
+[Mon Dec 14 22:17:22.006606 2026] [core:notice] [pid 228031] AH00094: Command line: '/usr/sbin/apache2 -f /tmp/eprints-apache-benchmark/apache2.conf'
+
+=== APACHE ACCESS LOG ===
+127.0.0.1 [14/Dec/2026:22:17:26 +0000] "GET / HTTP/1.1" 200 19832 70061
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK

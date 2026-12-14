@@ -1,0 +1,31 @@
+=== BACKUP GENERATED VIRTUAL HOST ===
+
+=== UPDATE VIRTUAL HOST PORT ===
+9:<VirtualHost *:8080>
+38:</VirtualHost>
+
+=== CREATE ISOLATED APACHE CONFIGURATION ===
+
+=== VALIDATE ISOLATED CONFIGURATION ===
+Syntax OK
+
+=== VERIFY VIRTUAL HOST ===
+VirtualHost configuration:
+*:8080                 epbench.localhost (/workspaces/eprints3.5/cfg/apache/epbench.conf:9)
+ServerRoot: "/etc/apache2"
+Main DocumentRoot: "/var/www/html"
+Main ErrorLog: "/tmp/eprints-apache-benchmark/log/error.log"
+Mutex mpm-accept: using_defaults
+Mutex watchdog-callback: using_defaults
+Mutex default: dir="/tmp/eprints-apache-benchmark/lock" mechanism=fcntl 
+PidFile: "/tmp/eprints-apache-benchmark/run/apache2.pid"
+Define: DUMP_VHOSTS
+Define: DUMP_RUN_CFG
+Define: MODPERL2
+User: name="www-data" id=33 not_used
+Group: name="www-data" id=33 not_used
+
+=== SOURCE INTEGRITY ===
+perl_lib/EPrints/Database/mysql.pm: OK
+
+=== GIT STATUS ===

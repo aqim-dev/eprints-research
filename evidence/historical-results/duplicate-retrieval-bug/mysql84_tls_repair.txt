@@ -1,0 +1,49 @@
+=== BACKUP EXISTING ACLs ===
+
+=== SECURE DIRECTORY ===
+
+=== SECURE PUBLIC CA CERTIFICATE ===
+
+=== GRANT TARGETED WWW-DATA ACCESS ===
+
+=== VERIFY NEW PERMISSIONS ===
+# file: /tmp/eprints-mysql84-custom-tls
+# owner: codespace
+# group: codespace
+user::rwx
+user:www-data:--x
+group::---
+mask::--x
+other::---
+
+# file: /tmp/eprints-mysql84-custom-tls/ca.pem
+# owner: codespace
+# group: codespace
+user::rw-
+user:www-data:r--
+group::---
+mask::r--
+other::---
+
+
+=== VERIFY CERTIFICATE READABILITY ===
+PASS: www-data can read CA
+
+=== VERIFY PRIVATE KEY ISOLATION ===
+PASS: Private key inaccessible: /tmp/eprints-mysql84-custom-tls/server-key.pem
+PASS: Private key inaccessible: /tmp/eprints-mysql84-custom-tls/ca-key.pem
+
+=== VERIFY CERTIFICATE FINGERPRINT ===
+subject=CN = UNIKAN Benchmark CA
+sha256 Fingerprint=2F:55:50:EE:CC:76:4D:DE:EE:77:60:D3:62:05:6F:8D:76:DD:C5:5D:E6:52:D2:16:77:90:E5:6C:28:17:B7:A5
+
+=== RETEST MYSQL TLS CONNECTION ===
+Version: 8.4.13
+Database: epbench84
+TLS cipher: TLS_AES_256_GCM_SHA384
+eprint records: 0
+user records: 0
+PASS: MySQL TLS connection successful
+
+=== VERIFY SOURCE INTEGRITY ===
+PASS: Source integrity verified
